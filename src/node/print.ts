@@ -5,7 +5,7 @@ function num(value: number) {
 }
 
 export function summary(record: Trace) {
-  const { verdict, reasons } = assess(record)
+  const { verdict, reasons, terminalSeen, faultReached } = assess(record)
   const pages = record.steps.map((s) => s.page + (s.code ? '×' : '')).join(' → ')
   const lines = [
     verdict.toUpperCase() + '   ' + record.steps.length + ' requests   ' + (pages || '—'),
@@ -35,6 +35,11 @@ export function summary(record: Trace) {
     if (out.firstUnexpected) lines.push('First unexpected ID   Row ' + num(out.firstUnexpected))
     if (!out.inOrder && verdict === 'passed') lines.push('Complete set in a different order')
   }
-  if (verdict === 'unverified' || !assess(record).terminalSeen) lines.push(reasons.join(' · '))
+  if (
+    verdict === 'unverified' ||
+    !terminalSeen ||
+    (!faultReached && record.scenario.fault !== 'none')
+  )
+    lines.push(reasons.join(' · '))
   return lines.join('\n')
 }

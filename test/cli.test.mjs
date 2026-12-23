@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { simulate } from '../dist/core/simulate.js'
 import { traceSchema } from '../dist/index.js'
 import { exportAccounts } from '../dist/node/exporter.js'
 
@@ -92,4 +93,30 @@ test('CLI refuses invalid parameters, bogus traces and ambiguous file writes', a
   ]) {
     assert.equal((await cli(args, { ISH_RPC_URL: '' })).exit, 2)
   }
+})
+
+test('compare checks only the second result and rejects different scenarios or invalid files', async (t) => {
+  const dir = await scratch(t)
+  const before = join(dir, 'before.json')
+  const after = join(dir, 'after.json')
+  const config = { page: 3, fault: 'once' }
+  const run = simulate(config, 'discard').record
+  await writeFile(before, JSON.stringify({ ...simulate(config, 'keep').record, source: 'browser' }))
+  await writeFile(after, JSON.stringify(run))
+  const result = await cli(['compare', before, after, '--assert', '--json'])
+  assert.equal(result.exit, 0, result.stderr)
+  const diff = JSON.parse(result.stdout)
+  assert.equal(diff.sameRequests, true)
+  assert.deepEqual(diff.sources, { before: 'browser', after: 'local' })
+  assert.equal(diff.before.output.missing, 2000)
+  assert.equal(diff.after.verdict, 'passed')
+  assert.equal((await cli(['compare', after, before, '--assert'])).exit, 1)
+  await writeFile(after, JSON.stringify({ ...run, output: null }))
+  assert.equal((await cli(['compare', before, after, '--assert'])).exit, 1)
+  await writeFile(after, JSON.stringify(simulate({ ...config, page: 7 }, 'discard').record))
+  assert.equal((await cli(['compare', before, after])).exit, 2)
+  await writeFile(after, 'some-private-content')
+  const error = await cli(['compare', before, after])
+  assert.equal(error.exit, 2)
+  assert.doesNotMatch(error.stderr, /some-private-content/)
 })

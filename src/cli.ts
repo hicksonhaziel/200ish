@@ -14,6 +14,7 @@ const HELP = `200ish  /  Test an account export under a Solami rate limit.
   200ish serve     Start a single local run for your own exporter
   200ish verify <export.csv>   Submit one pubkey column to ISH_RPC_URL
   200ish inspect <trace.json>  Read a saved trace locally
+  200ish compare <before.json> <after.json>   Compare saved traces
   200ish mcp       Launch the local MCP server over stdio
 
   --page 2|3|7             Inject the fault on this page (default 3)
@@ -21,7 +22,7 @@ const HELP = `200ish  /  Test an account export under a Solami rate limit.
   --case restart-cap|discard|append|stop   Run just one demo policy
   --trace <file>           Save a new trace from serve or a single demo
   --csv <file>             Save a new CSV from a single demo
-  --assert                 Exit 1 unless all selected results pass
+  --assert                 Require passing results (compare checks after only)
   --json                   Print structured results
 
 Examples
@@ -45,6 +46,15 @@ async function smallFile(path: string, max: number) {
   if (!info.isFile() || info.size > max)
     throw new Error('Expected a regular file up to ' + max + ' bytes')
   return readFile(path, 'utf8')
+}
+
+async function readTraceFile(path: string) {
+  const raw = await smallFile(path, 65536)
+  try {
+    return traceSchema.parse(JSON.parse(raw))
+  } catch {
+    throw new Error('Invalid 200ish trace')
+  }
 }
 
 async function demo(config: Scenario, policy: ExportPolicy, csv?: string) {
@@ -137,7 +147,7 @@ async function main() {
     const { startMcp } = await import('./mcp/server.js')
     return startMcp()
   }
-  if (!['demo', 'serve', 'inspect', 'verify'].includes(command))
+  if (!['demo', 'serve', 'inspect', 'compare', 'verify'].includes(command))
     throw new Error('Unknown command. Run 200ish --help.')
   const { positionals, values: flags } = parseArgs({
     args,
@@ -157,8 +167,10 @@ async function main() {
     console.log(HELP)
     return
   }
-  const hasPath = command === 'inspect' || command === 'verify'
-  if (positionals.length !== (hasPath ? 1 : 0))
+  const hasPath = command === 'inspect' || command === 'verify' || command === 'compare'
+  if (command === 'compare') {
+    if (positionals.length !== 2) throw new Error('Specify the before and after trace files')
+  } else if (positionals.length !== (hasPath ? 1 : 0))
     throw new Error(hasPath ? 'Specify one input file' : 'Unexpected positional argument')
   if (
     (hasPath &&
@@ -174,14 +186,32 @@ async function main() {
   if (!parsed.success) throw new Error('Use --page 2, 3 or 7 and --fault once, always or none')
   const config = parsed.data
   const json = !!flags.json
+  if (command === 'compare') {
+    const before = await readTraceFile(positionals[0]!)
+    const after = await readTraceFile(positionals[1]!)
+    const diff = compare(before, after)
+    const sources = { before: before.source ?? 'local', after: after.source ?? 'local' }
+    if (json) console.log(JSON.stringify({ ...diff, sources }))
+    else
+      console.log(
+        [
+          '200ish   /   Recorded traces · ' +
+            diff.scenario.fault +
+            ' on page ' +
+            diff.scenario.page,
+          'Before · ' + sources.before + '\n' + summary(before),
+          'After · ' + sources.after + '\n' + summary(after),
+          diff.sameRequests ? 'Same request history.' : 'Request histories differ.',
+        ].join('\n\n'),
+      )
+    if (flags.assert && diff.after.verdict !== 'passed') process.exitCode = 1
+    return
+  }
   let record: Trace
   if (command === 'serve') record = await serve(config, json)
   else if (command === 'verify') record = await verify(positionals[0]!)
-  else if (command === 'inspect') {
-    const validated = traceSchema.safeParse(JSON.parse(await smallFile(positionals[0]!, 65536)))
-    if (!validated.success) throw new Error('Invalid 200ish trace')
-    record = validated.data
-  } else {
+  else if (command === 'inspect') record = await readTraceFile(positionals[0]!)
+  else {
     if (!flags.case) {
       if (flags.csv || flags.trace)
         throw new Error('Select a single --case to save its CSV or trace')
@@ -211,7 +241,11 @@ async function main() {
   }
   if (flags.trace) await save(flags.trace, JSON.stringify(record, null, 2) + '\n')
   const status = assess(record)
-  console.log(json ? JSON.stringify({ record, ...status }) : summary(record))
+  console.log(
+    json
+      ? JSON.stringify({ record, ...status })
+      : (record.source === 'browser' ? 'Saved browser simulation\n' : '') + summary(record),
+  )
   if ((flags.assert || command === 'serve' || command === 'verify') && status.verdict !== 'passed')
     process.exitCode = 1
 }

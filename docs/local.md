@@ -71,9 +71,16 @@ Build once with `npm run build`. The commands below use the resulting local CLI.
 | Run a clean restart in CI | `node dist/cli.js demo --case discard --assert --json` |
 | Exercise the retry limit | `node dist/cli.js demo --case discard --fault always` |
 | Inspect a recorded result offline | `node dist/cli.js inspect bad.trace.json` |
+| Compare two saved runs | `node dist/cli.js compare bad.trace.json fixed.trace.json --assert` |
 | Start an independent run | `node dist/cli.js serve --page 7 --trace test.trace.json` |
 
 `demo` also accepts `--case append` to keep all rows after restarting and `--case stop` to let the SDK stop at the first error. Pick one case to save a trace or a CSV. Files are created exclusively, so an existing path will produce an error. No CSV is written if the scan never completes. An SDK dependency may print a Node punycode deprecation warning on stderr.
+
+### Review a fix
+
+Run both versions against the same fault page and policy. Save each run to a different trace file. `compare` rejects mismatched scenarios and tells you whether page visits and error codes matched. `--json` includes a source label for each record. With `compare --assert`, only the **second** result must pass. A failed or unverified second trace returns exit code 1.
+
+The command validates the structure and compares recorded counts. Traces have no account lists. Check the export at test time with `assertOutput` or `verify` to establish the counts.
 
 ### Two terminals
 
