@@ -12,11 +12,15 @@ To run from source, start from the checkout with `npm ci` and `npm run dev`. Ope
 4. **Look at Missing.** The last 2,000 expected accounts never made it into the file. The exporter had already filled its 10,000-row allowance. Missing rows use the fixture's positions because these IDs have no row in the export.
 5. **Choose Discard partial rows.** The revised exporter clears its buffer before restarting. The same 13 requests now yield the complete set. Download the CSV before and after to compare the public keys yourself.
 
+![The same public key at data rows 1 and 2,001 links to requests 01 and 04](images/row-match.png)
+
 The page map is in output order. Each block represents 1,000 rows and each square represents ten. Repeated blocks have a restart symbol and a different color. Select a block to jump to its rows. Search by a one-based row number or a case-sensitive public key fragment.
 
 ## Compare a fix
 
 Open **Import trace** and choose `before.trace.json` from the download or a trace saved by the CLI. In the recorded view, choose **Compare traces** and select `after.trace.json`. The comparison uses the same rules as the CLI and MCP. It requires a matching fault page and policy. **Swap order** reverses the two columns. **Copy report** puts a Markdown table of counts and source labels on the clipboard for a pull request.
+
+<img src="images/comparison.png" width="540" alt="Comparing the two SDK traces shows the same request and row counts, with 2,000 missing IDs restored">
 
 An em dash means no output was submitted. The trace records a result, so it cannot independently establish what was in the original CSV. Run the [local assertion](local.md) on that CSV to verify its contents.
 
@@ -40,6 +44,12 @@ These counts describe the buggy capped export. At page 7, six original pages are
 
 The browser uses the same fixture and output checker as the local server. The [browser tests](../e2e/playground.spec.ts) compare the downloaded CSV byte for byte with the file produced by the SDK example.
 
+## On a phone
+
+Select a request or a row to bring its inspector into view. After changing how the exporter restarts, the view returns to the new counts. [See the recovered export on a phone](images/phone.png).
+
 ## Rebuild the download
 
 Run `npm run kit`. This builds the CLI and static site, inlines assets and third-party notices into `web-dist/200ish.html`, runs both SDK examples locally and saves the HTML and JSON records in `docs/200ish.zip`. The normal web build stays in `web-dist/index.html`.
+
+Run `npx playwright install chromium` once and `npm run screenshots` to refresh the images in this guide. The capture script uses a local preview of the production build and the SDK traces in the ZIP.

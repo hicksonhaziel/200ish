@@ -1,8 +1,12 @@
 # 200ish
 
-**Ten thousand rows. Eight thousand distinct accounts.**
+**The CSV has 10,000 rows. Why are 2,000 accounts missing?**
+
+[Download the offline playground](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) · [Test your exporter](docs/local.md) · [Connect a coding agent](docs/mcp.md)
 
 200ish reproduces an interrupted Solami account scan and checks the public keys that actually made it into the export. It runs with deterministic synthetic data and needs no RPC credentials.
+
+[![200ish shows a rate limit inside HTTP 200 and highlights the two repeated pages in accounts.csv](docs/images/playground.png)](docs/playground.md)
 
 A retry can successfully fetch all ten pages and still produce a corrupt CSV. If an exporter keeps the first two pages, restarts from the beginning, and takes the first 10,000 rows, the first 2,000 accounts appear twice. The final 2,000 vanish.
 
@@ -14,7 +18,7 @@ Clean restart               1  2  3  4  5  6  7  8  9 10
 
 ## Open the playground
 
-[Download the offline playground](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), unzip it and open `200ish.html` in your browser. Two recorded traces from the local Solami SDK example are included.
+[Download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html` in your browser. Two recorded traces from the local Solami SDK example are included.
 
 For development, run the commands below and open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose **Discard partial rows** to see the same request sequence produce a complete file. [Read the walkthrough](docs/playground.md).
 

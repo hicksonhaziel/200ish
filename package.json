@@ -22,7 +22,8 @@
     "build:web": "tsc -p tsconfig.web.json && vite build && node scripts/standalone.mjs",
     "preview": "vite preview",
     "test:web": "npm run build && playwright test",
-    "kit": "npm run build && node scripts/kit.mjs"
+    "kit": "npm run build && node scripts/kit.mjs",
+    "screenshots": "npm run build:web && node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
