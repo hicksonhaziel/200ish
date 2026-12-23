@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { ArrowLeftRight, Copy } from 'lucide-react'
+import { compare, type Trace } from '../core/report'
+import { CopyButton } from './components'
+import { format, scenarioLabel } from './model'
+
+type Result = ReturnType<typeof compare>['before']
+
+function source(trace: Trace) {
+  return trace.source === 'browser' ? 'Simulation' : 'Local trace'
+}
+
+function evidence(result: Result) {
+  const o = result.output
+  return [
+    format(result.requests),
+    ...(o
+      ? [o.rows, o.unique, o.repeated, o.missing, o.unexpected].map(format)
+      : Array<string>(5).fill('—')),
+  ]
+}
+
+function Verdict({ result }: { result: Result }) {
+  const color =
+    result.verdict === 'passed' ? 'good' : result.verdict === 'failed' ? 'bad' : 'running'
+  return <span className={'badge ' + color}>{result.verdict}</span>
+}
+
+const labels = [
+  'Requests',
+  'Total rows',
+  'Unique IDs',
+  'Repeated rows',
+  'Missing IDs',
+  'Unexpected IDs',
+]
+
+export function Comparison({ first, second }: { first: Trace; second: Trace }) {
+  const [flipped, setFlipped] = useState(false)
+  const [left, right] = flipped ? [second, first] : [first, second]
+  const { before, after, sameRequests, scenario } = compare(left, right)
+  const a = evidence(before)
+  const b = evidence(after)
+  const history = sameRequests ? 'Same request history' : 'Request histories differ'
+  const heading = scenarioLabel(scenario) + ' · ' + history
+  const report = [
+    '**200ish · Recorded export comparison**',
+    heading,
+    '',
+    '| Check | Before (' + source(left) + ') | After (' + source(right) + ') |',
+    '| --- | ---: | ---: |',
+    '| Verdict | ' + before.verdict + ' | ' + after.verdict + ' |',
+    ...labels.map((label, i) => '| ' + label + ' | ' + a[i] + ' | ' + b[i] + ' |'),
+  ].join('\n')
+  return (
+    <>
+      <p role="status">{heading}</p>
+      <table className="comparison">
+        <thead>
+          <tr>
+            <th scope="col">Export</th>
+            <th scope="col">
+              Before<small>{source(left)}</small>
+            </th>
+            <th scope="col">
+              After<small>{source(right)}</small>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Verdict</th>
+            <td>
+              <Verdict result={before} />
+            </td>
+            <td>
+              <Verdict result={after} />
+            </td>
+          </tr>
+          {labels.map((label, i) => (
+            <tr key={label} className={a[i] !== b[i] ? 'different' : ''}>
+              <th scope="row">{label}</th>
+              <td>{a[i]}</td>
+              <td>{b[i]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="fine">
+        {!before.output || !after.output ? 'A dash means no output was submitted. ' : ''}
+        Counts come from the recorded traces. No CSV data was loaded.
+      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button className="quiet" onClick={() => setFlipped(!flipped)}>
+          <ArrowLeftRight /> Swap order
+        </button>
+        <CopyButton
+          key={String(flipped)}
+          className="btn primary"
+          label="Copy report as Markdown"
+          text={report}
+        >
+          <Copy /> Copy report
+        </CopyButton>
+      </div>
+    </>
+  )
+}

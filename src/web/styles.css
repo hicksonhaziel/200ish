@@ -892,6 +892,9 @@ footer .quiet:last-child {
   background: white;
   color: var(--ink);
 }
+.modal.wide {
+  width: min(92vw, 604px);
+}
 .modal::backdrop {
   background: #24251e54;
 }
@@ -974,6 +977,57 @@ body:has(dialog[open]) {
   width: 22px;
   height: 22px;
   margin-bottom: 6px;
+}
+.comparison {
+  width: 100%;
+  table-layout: fixed;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.comparison th,
+.comparison td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line-light);
+}
+.comparison th {
+  font-weight: 550;
+}
+.comparison tr > :first-child {
+  text-align: left;
+  width: 38%;
+}
+.comparison .different {
+  background: var(--quiet);
+}
+.comparison .different td {
+  font-weight: 650;
+}
+.comparison small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 450;
+}
+@media (max-width: 500px) {
+  .comparison th,
+  .comparison td {
+    padding: 10px 1px;
+  }
+  .comparison {
+    font-size: 12px;
+  }
+  .comparison .badge {
+    font-size: 10px;
+    padding: 4px;
+  }
+}
+.recorded .intro {
+  flex-wrap: wrap;
+}
+.recorded .intro p {
+  overflow-wrap: anywhere;
 }
 .recorded section {
   margin-bottom: 16px;

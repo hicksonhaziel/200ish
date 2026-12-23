@@ -9,6 +9,13 @@ export type Page = Scenario['page']
 export type Settings = { page: Page; policy: Policy }
 
 export const initial: Settings = { page: 3, policy: 'keep' }
+export function scenarioLabel({ page, fault }: Scenario) {
+  if (fault === 'none') return 'Control run · No rate limit'
+  return (
+    'Page ' + page + (fault === 'once' ? ' · Rate limited once' : ' · Rate limited on every visit')
+  )
+}
+
 export function readLink(): Settings {
   const params = new URLSearchParams(location.hash.slice(1))
   const page = scenarioSchema.shape.page.safeParse(Number(params.get('page')))

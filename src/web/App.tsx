@@ -191,7 +191,7 @@ export function App() {
                     : shareLink(settings)
                 }
                 label={
-                  location.protocol === 'file:' ? 'Copy offline scenario' : 'Share scenario link'
+                  location.protocol === 'file:' ? 'Share offline scenario' : 'Share scenario link'
                 }
                 success="Copied"
               >

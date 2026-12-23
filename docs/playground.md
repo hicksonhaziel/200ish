@@ -14,6 +14,12 @@ To run from source, start from the checkout with `npm ci` and `npm run dev`. Ope
 
 The page map is in output order. Each block represents 1,000 rows and each square represents ten. Repeated blocks have a restart symbol and a different color. Select a block to jump to its rows. Search by a one-based row number or a case-sensitive public key fragment.
 
+## Compare a fix
+
+Open **Import trace** and choose `before.trace.json` from the download or a trace saved by the CLI. In the recorded view, choose **Compare traces** and select `after.trace.json`. The comparison uses the same rules as the CLI and MCP. It requires a matching fault page and policy. **Swap order** reverses the two columns. **Copy report** puts a Markdown table of counts and source labels on the clipboard for a pull request.
+
+An em dash means no output was submitted. The trace records a result, so it cannot independently establish what was in the original CSV. Run the [local assertion](local.md) on that CSV to verify its contents.
+
 ## Change the case
 
 **Fail on** changes the first rejected page. The server rejects that cursor once, then the example starts a second scan from the beginning. **Replay** steps through the requests at an illustrative speed. It does not measure latency.

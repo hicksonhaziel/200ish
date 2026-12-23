@@ -1,3 +1,4 @@
+import { unzipSync } from 'fflate'
 import { pathToFileURL } from 'node:url'
 import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
@@ -205,7 +206,7 @@ test('the single HTML file works offline and never puts its local path on the cl
   await button(page, 'Find first repeat').click()
   await expect(page.locator('tbody td:first-child')).toHaveText(['1', '2,001'])
   await button(page, 'Discard partial rows').click()
-  await button(page, 'Copy offline scenario').click()
+  await button(page, 'Share offline scenario').click()
   const clipboard = await page.evaluate(() => navigator.clipboard.readText())
   expect(clipboard).toContain('#v=1&page=3&policy=discard')
   expect(clipboard).not.toContain('file:')
@@ -219,4 +220,52 @@ test('the single HTML file works offline and never puts its local path on the cl
   ).toBe(true)
   expect(requests.every((r) => r.startsWith(url))).toBe(true)
   expect(errors).toEqual([])
+})
+
+test('the downloadable comparison rejects mismatched runs and copies only recorded counts', async ({
+  page,
+  context,
+}) => {
+  const zip = unzipSync(await readFile('docs/200ish.zip'))
+  const before = Buffer.from(zip['before.trace.json']!)
+  const after = Buffer.from(zip['after.trace.json']!)
+  const trace = (bytes: Buffer) =>
+    page.locator('input[type=file]').setInputFiles({
+      name: 'private-local-path.trace.json',
+      mimeType: 'application/json',
+      buffer: bytes,
+    })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await button(page, 'Import trace').click()
+  await trace(before)
+  await button(page, 'Compare traces').click()
+  const wrong = JSON.parse(after.toString())
+  wrong.scenario.page = 7
+  wrong.steps = []
+  wrong.output = null
+  await trace(Buffer.from(JSON.stringify(wrong)))
+  await expect(page.getByRole('alert')).toContainText('same fault policy and page')
+  await trace(after)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText(/Same request history/)).toBeVisible()
+  const unique = dialog.getByRole('row', { name: /Unique IDs/ }).locator('td')
+  await expect(unique).toHaveText(['8,000', '10,000'])
+  await button(page, 'Copy report as Markdown').click()
+  const report = await page.evaluate(() => navigator.clipboard.readText())
+  expect(report).toContain('| Missing IDs | 2,000 | 0 |')
+  expect(report).not.toContain('private-local')
+  await button(page, 'Swap order').click()
+  await expect(unique).toHaveText(['10,000', '8,000'])
+  await accessible(page)
+  await page.setViewportSize({ width: 320, height: 660 })
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Compare traces')).toBeFocused()
+  await button(page, 'Compare traces').click()
+  const unknown = JSON.parse(after.toString())
+  unknown.output = null
+  await trace(Buffer.from(JSON.stringify(unknown)))
+  await expect(dialog.getByText('unverified')).toBeVisible()
+  await expect(unique).toHaveText(['8,000', '—'])
 })

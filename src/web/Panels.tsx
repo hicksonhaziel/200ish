@@ -1,19 +1,37 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { ArrowUpRight, Check, FileJson, Upload, ArrowRight, Terminal } from 'lucide-react'
-import { assess, type Trace } from '../core/report'
+import { ArrowUpRight, Columns2, Check, FileJson, Upload, ArrowRight, Terminal } from 'lucide-react'
+import { Comparison } from './Comparison'
+import { assess, compare, type Trace } from '../core/report'
 import { METHOD } from '../core/fixture'
 import { CopyButton, Modal, Snippet, type Panel } from './components'
 import { Counts } from './ExportFile'
-import { agentTask, format, GUIDE, pad, readTrace, REPO, type Settings } from './model'
+import {
+  agentTask,
+  format,
+  GUIDE,
+  pad,
+  readTrace,
+  REPO,
+  scenarioLabel,
+  type Settings,
+} from './model'
 
-function TraceImport({ onLoad }: { onLoad: (trace: Trace) => void }) {
+function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; before?: Trace }) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
   async function load(file: File | undefined) {
     if (!file) return
     try {
-      onLoad(await readTrace(file))
+      const next = await readTrace(file)
+      if (before) {
+        try {
+          compare(before, next)
+        } catch {
+          throw new Error('Choose a trace with the same fault policy and page as the first run.')
+        }
+      }
+      onLoad(next)
     } catch (e) {
       setError((e as Error).message)
     }
@@ -25,7 +43,16 @@ function TraceImport({ onLoad }: { onLoad: (trace: Trace) => void }) {
   }
   return (
     <>
-      <p>Open a trace from the CLI or playground. The file stays in this browser.</p>
+      <p>
+        {before
+          ? 'Choose the second run for page ' +
+            before.scenario.page +
+            ' with fault policy “' +
+            before.scenario.fault +
+            '”.'
+          : 'Open a trace from the CLI or playground.'}{' '}
+        The file stays in this browser.
+      </p>
       <input
         hidden
         ref={input}
@@ -56,12 +83,16 @@ function TraceImport({ onLoad }: { onLoad: (trace: Trace) => void }) {
           {error}
         </p>
       )}
-      <h3>Generate an example</h3>
-      <Snippet text="node dist/cli.js demo --case restart-cap --trace broken.trace.json" />
-      <p className="fine">
-        From the built checkout. Traces contain page history, counts and data row numbers. The
-        exported public keys stay out of the trace.
-      </p>
+      {!before && (
+        <>
+          <h3>Generate an example</h3>
+          <Snippet text="node dist/cli.js demo --case restart-cap --trace broken.trace.json" />
+          <p className="fine">
+            From the built checkout. Traces contain page history, counts and data row numbers. The
+            exported public keys stay out of the trace.
+          </p>
+        </>
+      )}
     </>
   )
 }
@@ -74,6 +105,7 @@ export function Recorded({ record, onBack }: { record: Trace; onBack: () => void
       record.steps.findIndex((s) => s.code),
     ),
   )
+  const [comparison, setComparison] = useState<Trace | 'open' | null>(null)
   const selected = record.steps[index]
   const out = record.output
   return (
@@ -86,10 +118,29 @@ export function Recorded({ record, onBack }: { record: Trace; onBack: () => void
             {record.fixture} · {METHOD}
           </p>
         </div>
-        <button className="btn secondary" onClick={onBack}>
-          Back to playground
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="btn primary" onClick={() => setComparison('open')}>
+            <Columns2 />
+            Compare traces
+          </button>
+          <button className="btn secondary" onClick={onBack}>
+            Back to playground
+          </button>
+        </div>
       </div>
+      {comparison && (
+        <Modal
+          title="Compare traces"
+          onClose={() => setComparison(null)}
+          wide={comparison !== 'open'}
+        >
+          {comparison === 'open' ? (
+            <TraceImport before={record} onLoad={setComparison} />
+          ) : (
+            <Comparison first={record} second={comparison} />
+          )}
+        </Modal>
+      )}
       <section className="surface">
         <div className="section-head flex items-center justify-between">
           <h2 className="flex items-center gap-2">
@@ -106,7 +157,11 @@ export function Recorded({ record, onBack }: { record: Trace; onBack: () => void
         {out && <Counts {...out} />}
         <div className="trace-content">
           <h3>
-            {verdict === 'passed' ? 'All expected accounts found once.' : reasons.join(' · ')}
+            {verdict === 'passed'
+              ? 'All expected accounts found once.'
+              : reasons
+                  .map((reason) => reason.replace(/^\d+/, (n) => format(Number(n))))
+                  .join(' · ')}
           </h3>
           {out?.firstRepeat && (
             <p>
@@ -135,7 +190,7 @@ export function Recorded({ record, onBack }: { record: Trace; onBack: () => void
         </div>
         <div className="trace-content">
           <p>
-            Fault policy · {record.scenario.fault} on page {record.scenario.page} ·{' '}
+            {scenarioLabel(record.scenario)} ·{' '}
             {faultReached ? 'Rate limit reached' : 'No rate limit observed'} ·{' '}
             {terminalSeen ? 'Terminal page received' : 'Scan unfinished'}
           </p>
