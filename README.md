@@ -24,3 +24,13 @@ npm test
 The core tests cover transient and persistent failures, reordered IDs, same-length substitutions, and invalid traces. A run with no submitted output stays **unverified**, even if the server returned the last page.
 
 [Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit returned as an error inside HTTP 200. The retry policies here are examples of application behavior. This independent project simulates the [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2) locally.
+
+## Try your own exporter
+
+The [local fixture](docs/local.md) accepts real HTTP requests from the Solami SDK. Start with the [example regression test](examples/export/export.test.mjs), then replace its CSV writer and parser with yours.
+
+```sh
+node --test examples/export/export.test.mjs
+# Intentional failure. The count is right but the IDs are wrong.
+ISH_DEMO_BUG=1 node --test examples/export/export.test.mjs
+```

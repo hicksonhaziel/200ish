@@ -13,17 +13,38 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs",
-    "format": "prettier --write src test",
-    "format:check": "prettier --check src test"
+    "test": "npm run build && node --test test/*.test.mjs examples/export/*.test.mjs",
+    "format": "prettier --write src test examples",
+    "format:check": "prettier --check src test examples"
   },
   "dependencies": {
     "bs58": "6.0.0",
+    "solami": "0.1.56",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
     "prettier": "3.10.3",
     "typescript": "6.0.3"
-  }
+  },
+  "overrides": {
+    "jayson": {
+      "uuid": "11.1.1"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./example": {
+      "types": "./dist/node/exporter.d.ts",
+      "import": "./dist/node/exporter.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples/export",
+    "docs/local.md"
+  ]
 }
