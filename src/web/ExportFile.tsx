@@ -13,6 +13,7 @@ import {
 import { PAGE_SIZE, TOTAL } from '../core/fixture'
 import { toCsv } from '../core/simulate'
 import { download, format, pad, shorten, type Selection, type View } from './model'
+import { FileMap } from './FileMap'
 import { CopyButton } from './components'
 
 const PER_PAGE = 5
@@ -51,59 +52,10 @@ export function Counts({
   )
 }
 
-function MapBlock({
-  page,
-  repeated,
-  active,
-  onClick,
-  pending,
-  index,
-  playing,
-}: {
-  page: number
-  repeated: boolean
-  active: boolean
-  onClick: () => void
-  pending: boolean
-  index: number
-  playing: boolean
-}) {
-  const title =
-    'File rows ' +
-    format(index * PAGE_SIZE + 1) +
-    '–' +
-    format((index + 1) * PAGE_SIZE) +
-    ', page ' +
-    page +
-    (repeated ? ', repeated' : '')
-  return (
-    <button
-      className={
-        'block-page' +
-        (repeated ? ' repeated' : '') +
-        (active ? ' selected' : '') +
-        (pending ? ' pending' : '')
-      }
-      onClick={onClick}
-      aria-label={(repeated ? '↻ ' : '') + pad(page) + ' · ' + title}
-      aria-pressed={active}
-      disabled={playing}
-      title={title}
-    >
-      <svg viewBox="0 0 59 59" aria-hidden="true">
-        <defs>
-          <pattern id={'unit-' + index} patternUnits="userSpaceOnUse" width="6" height="6">
-            <rect width="4.7" height="4.7" rx=".85" fill="currentColor" />
-          </pattern>
-        </defs>
-        <rect width="59" height="59" fill={'url(#unit-' + index + ')'} />
-      </svg>
-      <span>{pending ? '–' : (repeated ? '↻ ' : '') + pad(page)}</span>
-    </button>
-  )
-}
-
 type FileProps = {
+  selected: number[]
+  preview: number[]
+  peek: (requests: number[]) => void
   view: View
   selection: Selection
   select: (s: Selection) => void
@@ -115,6 +67,9 @@ type FileProps = {
 
 export function ExportFile({
   view,
+  selected,
+  preview,
+  peek,
   selection,
   select,
   cursor,
@@ -125,47 +80,53 @@ export function ExportFile({
   const [filter, setFilter] = useState<Filter>(firstPair ? 'Repeated' : 'All rows')
   const [start, setStart] = useState(0)
   const [query, setQuery] = useState('')
-  const [focused, setFocused] = useState(firstPair)
+  const [pair, setPair] = useState<number | null>(
+    firstPair ? view.record.output!.firstRepeat!.repeat - 1 : null,
+  )
+  const focused = pair !== null
   const [searching, setSearching] = useState(false)
   const { record, blocks, ids, expected, repeats, pairs, missing } = view
   const output = record.output!
   const playing = cursor !== null
-  const { page } = record.scenario
   const history = record.steps
   const complete = !output.repeated && !output.missing && !output.unexpected
   const frame = cursor === null ? null : view.frames[cursor - 1]!
-  const pendingFirst = playing && clean && cursor <= page
   const visibleRows = frame?.visible ?? output.rows
   const unique = frame?.unique ?? output.unique
 
   function changeFilter(value: Filter) {
     setStart(0)
-    setFocused(false)
+    setPair(null)
     setFilter(value)
     setQuery('')
   }
 
-  function showPair() {
-    const { repeat } = output.firstRepeat!
-    setFocused(true)
+  function showMissing(index: number) {
+    setSearching(false)
+    changeFilter('Missing')
+    setStart(missing.indexOf(index))
+    select({ kind: 'missing', index })
+  }
+
+  function showPair(index: number) {
+    setPair(index)
     setQuery('')
     setSearching(false)
     setStart(0)
     setFilter('Repeated')
-    select({ kind: 'row', index: repeat - 1 })
+    select({ kind: 'row', index })
   }
 
   const absent = filter === 'Missing'
   const prefix = absent ? expected : ids
   const search = query.trim()
-  const subset =
-    focused && output.firstRepeat
-      ? [output.firstRepeat.original - 1, output.firstRepeat.repeat - 1]
-      : absent
-        ? missing
-        : filter === 'Repeated'
-          ? repeats
-          : null
+  const subset = focused
+    ? [pairs.get(pair)!, pair]
+    : absent
+      ? missing
+      : filter === 'Repeated'
+        ? repeats
+        : null
   const matched = search
     ? (subset ?? Array.from(ids.keys())).filter((i) => {
         return /^[0-9,]+$/.test(search)
@@ -183,13 +144,6 @@ export function ExportFile({
     setStart(index)
     select({ kind: 'row', index })
   }
-  const highlighted =
-    selection.kind === 'row'
-      ? [selection.index, pairs.get(selection.index)]
-          .filter((x): x is number => x !== undefined)
-          .map((i) => Math.floor(i / PAGE_SIZE))
-      : []
-  const currentRequest = selection.kind === 'request' ? selection.index + 1 : 0
 
   return (
     <section id="export" className="file surface" aria-label="Exported accounts">
@@ -234,29 +188,17 @@ export function ExportFile({
       ) : (
         <Counts {...output} />
       )}
-      <div className="account-map">
-        <div className="map-head flex items-center justify-between gap-2">
-          <span className="kicker">Pages in file order</span>
-          <span className="map-unit">1 square = 10 rows</span>
-        </div>
-        <div className="block-grid">
-          {blocks.map((b, i) => {
-            const first = pendingFirst && i < cursor && i < page - 1
-            return (
-              <MapBlock
-                key={i}
-                index={i}
-                page={b.page}
-                repeated={b.repeated}
-                playing={playing}
-                pending={!first && playing && b.request > cursor}
-                active={!playing && (highlighted.includes(i) || b.request === currentRequest)}
-                onClick={() => jump(b.offset)}
-              />
-            )
-          })}
-        </div>
-      </div>
+      <FileMap
+        view={view}
+        selected={selected}
+        preview={preview}
+        peek={peek}
+        jump={jump}
+        showMissing={showMissing}
+        showPair={showPair}
+        cursor={cursor}
+        clean={clean}
+      />
       <div className="data-tools flex items-center justify-between gap-2">
         {searching ? (
           <div className="search-row">
@@ -268,7 +210,7 @@ export function ExportFile({
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   setSearching(false)
-                  changeFilter('All rows')
+                  changeFilter(filter)
                 }
               }}
               value={query}
@@ -305,7 +247,10 @@ export function ExportFile({
             </div>
             <div className="table-actions flex items-center gap-2">
               {!complete && !playing && !focused && (
-                <button className="quiet find" onClick={showPair}>
+                <button
+                  className="quiet find"
+                  onClick={() => showPair(output.firstRepeat!.repeat - 1)}
+                >
                   <LocateFixed />
                   Find first repeat
                 </button>
@@ -320,7 +265,7 @@ export function ExportFile({
                 disabled={playing}
                 aria-label="Search rows"
                 onClick={() => {
-                  changeFilter('All rows')
+                  changeFilter(filter)
                   setSearching(true)
                 }}
               >
@@ -355,7 +300,14 @@ export function ExportFile({
             return (
               <tr
                 key={i}
+                onPointerEnter={(e) => {
+                  if (!playing && e.pointerType === 'mouse') peek([request - 1])
+                }}
+                onPointerLeave={() => peek([])}
+                onFocus={() => peek([request - 1])}
+                onBlur={() => peek([])}
                 className={
+                  (preview.includes(request - 1) ? 'source-peek ' : '') +
                   (selected || linked || focused ? 'linked ' : '') +
                   (repeated || absent ? 'duplicate' : '')
                 }
@@ -379,15 +331,26 @@ export function ExportFile({
                 </td>
                 <td>{pad(p)}</td>
                 <td>
-                  {focused
-                    ? repeated
-                      ? 'Repeat'
-                      : 'Original'
-                    : absent
-                      ? 'Missing'
-                      : repeated
-                        ? '↻ Row ' + format(match + 1)
-                        : 'Req ' + pad(request)}
+                  {focused ? (
+                    repeated ? (
+                      'Repeat'
+                    ) : (
+                      'Original'
+                    )
+                  ) : absent ? (
+                    'Missing'
+                  ) : (
+                    <button
+                      className="row-source"
+                      disabled={playing}
+                      title={repeated ? 'Show both rows' : 'Inspect source request'}
+                      onClick={() =>
+                        repeated ? showPair(i) : select({ kind: 'request', index: request - 1 })
+                      }
+                    >
+                      {repeated ? '↻ Row ' + format(match + 1) : 'Req ' + pad(request)}
+                    </button>
+                  )}
                 </td>
               </tr>
             )

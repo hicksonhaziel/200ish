@@ -93,7 +93,7 @@ export function explainStep(frame: Snapshot, view: View, inReplay: boolean) {
     return (
       'Page ' +
       step.page +
-      ' arrived after the 10,000-row limit. ' +
+      ' was trimmed at the 10,000-row limit. ' +
       (view.blocks.some((b) => b.page === step.page)
         ? 'The first copy of this page is still in the CSV.'
         : 'All ' + format(PAGE_SIZE) + ' accounts from this page are missing.')

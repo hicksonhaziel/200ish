@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { Check, CornerDownRight, X } from 'lucide-react'
 import { PAGE_COUNT, type Step } from '../core/fixture'
+import { moveInGroup } from './navigation'
 import { pad } from './model'
 
 const pages = Array.from({ length: PAGE_COUNT }, (_, i) => i + 1)
@@ -24,7 +25,12 @@ export function Requests({ steps }: { steps: Step[] }) {
   if (!current) return <p className="fine">No accepted requests yet.</p>
   return (
     <div className="visits">
-      <div className="visit-grid">
+      <div
+        className="visit-grid"
+        role="toolbar"
+        aria-label="Requests by page"
+        onKeyDown={(e) => moveInGroup(e)}
+      >
         <span>Page</span>
         {pages.map((p) => (
           <span key={p}>{pad(p)}</span>
@@ -47,6 +53,7 @@ export function Requests({ steps }: { steps: Step[] }) {
               return (
                 <button
                   key={p}
+                  tabIndex={index === i ? 0 : -1}
                   aria-label={label}
                   title={label}
                   aria-pressed={index === i}

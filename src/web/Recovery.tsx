@@ -3,6 +3,7 @@ import { ArrowRight, Check, Columns2, RotateCcw } from 'lucide-react'
 import { PAGE_SIZE } from '../core/fixture'
 import type { Disposition } from '../core/replay'
 import { type View, type Policy, format, pad, createView } from './model'
+import { moveInGroup } from './navigation'
 import { Modal } from './components'
 
 type Props = { view: View; policy: Policy; toggle: () => void; compare: () => void }
@@ -100,7 +101,12 @@ export function ExportComparison({
                 <b>{attempt === 1 ? 'First attempt' : 'Restart from page 1'}</b>
                 <span>{format(rows.length * PAGE_SIZE)} rows</span>
               </div>
-              <div className="receipt-pages">
+              <div
+                className="receipt-pages"
+                role="toolbar"
+                aria-label={'Attempt ' + attempt}
+                onKeyDown={(e) => moveInGroup(e)}
+              >
                 <div>
                   <span>Keep</span>
                   <span>Clear</span>
@@ -122,6 +128,12 @@ export function ExportComparison({
                   return (
                     <button
                       key={i}
+                      tabIndex={
+                        i ===
+                        (view.frames[index]!.attempt === attempt ? index : rows[0]!.request - 1)
+                          ? 0
+                          : -1
+                      }
                       aria-pressed={i === index}
                       title={label}
                       onClick={() => select(i)}

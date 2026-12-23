@@ -14,7 +14,11 @@ To run from source, start from the checkout with `npm ci` and `npm run dev`. Ope
 
 ![The same public key at data rows 1 and 2,001 links to requests 01 and 04](images/row-match.png)
 
-The page map is in output order. Each block represents 1,000 rows and each square represents ten. Repeated blocks have a restart symbol and a different color. Select a block to jump to its rows. Search by a one-based row number or a case-sensitive public key fragment.
+**File order** shows the actual CSV blocks. Each square represents ten rows. Switch to **By page** to see the ten expected pages. A striped block shows a missing page. Select it to inspect the missing IDs. A circular arrow marks a repeated page. Select it to see both copies of the first account on that page.
+
+Hover a request or focus it with the keyboard to highlight its rows without changing the inspector. A source cell in the table opens its request or the matching row pair. Search accepts a one-based row number or a case-sensitive public key fragment and keeps the active row filter.
+
+![The page view marks pages 1 and 2 as repeated and 9 and 10 as missing](images/by-page.png)
 
 ## See where each page went
 

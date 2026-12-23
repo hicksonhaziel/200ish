@@ -46,6 +46,7 @@ export function App() {
   const { page, policy } = settings
   const clean = policy === 'discard'
   const view = useMemo(() => createView(settings), [settings])
+  const [preview, peek] = useState<number[]>([])
   const [selection, setSelection] = useState<Selection>(() => failedRequest(page))
   const [comparing, setComparing] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
@@ -100,6 +101,7 @@ export function App() {
       })
   }
   function choose(next: Settings, first = false) {
+    peek([])
     setComparing(false)
     setMode('playground')
     setSdkFile(null)
@@ -115,6 +117,7 @@ export function App() {
     history.replaceState(null, '', shareLink(next))
   }
   function select(next: Selection) {
+    peek([])
     setSelection(next)
     if (window.matchMedia('(max-width: 850px)').matches) {
       requestAnimationFrame(() =>
@@ -135,6 +138,7 @@ export function App() {
     setSelection(failedRequest(page))
   }
   function seek(request: number, pause = true) {
+    peek([])
     if (!playing) {
       setRevision((i) => i + 1)
       setFirstPair(false)
@@ -298,6 +302,8 @@ export function App() {
           <Timeline
             steps={steps}
             highlight={highlight}
+            preview={preview}
+            peek={peek}
             cursor={cursor}
             onSelect={(index) => (playing ? seek(index + 1) : select({ kind: 'request', index }))}
             frame={cursor ? view.frames[cursor - 1]! : null}
@@ -329,6 +335,9 @@ export function App() {
           <div className="workspace">
             <ExportFile
               view={view}
+              selected={highlight}
+              preview={preview}
+              peek={peek}
               selection={selection}
               select={select}
               cursor={cursor}

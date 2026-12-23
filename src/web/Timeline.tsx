@@ -2,10 +2,13 @@ import { Fragment, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Check, CircleAlert, RotateCcw, X } from 'lucide-react'
 import type { Step } from '../core/fixture'
 import type { Snapshot } from '../core/replay'
+import { moveInGroup } from './navigation'
 import { format, pad } from './model'
 
 type Props = {
   children: ReactNode
+  preview: number[]
+  peek: (requests: number[]) => void
   steps: Step[]
   highlight: number[]
   cursor: number | null
@@ -26,6 +29,8 @@ export function Timeline({
   seek,
   finish,
   children,
+  preview,
+  peek,
 }: Props) {
   return (
     <section className="timeline surface" aria-labelledby="timeline-title">
@@ -64,7 +69,12 @@ export function Timeline({
           </div>
         )}
       </div>
-      <div className={'request-rail' + (steps.length > 14 ? ' long' : '')}>
+      <div
+        className={'request-rail' + (steps.length > 14 ? ' long' : '')}
+        role="toolbar"
+        aria-label="Requests in order"
+        onKeyDown={(e) => moveInGroup(e)}
+      >
         {steps.map((step, i) => {
           const restart = step.page === 1 && i > 0
           const muted = cursor !== null && i >= cursor
@@ -85,7 +95,8 @@ export function Timeline({
                   'request' +
                   (step.code ? ' error' : '') +
                   (muted ? ' pending' : '') +
-                  (active ? ' selected' : '')
+                  (active ? ' selected' : '') +
+                  (preview.includes(i) ? ' linked' : '')
                 }
                 aria-label={
                   'Request ' +
@@ -96,24 +107,15 @@ export function Timeline({
                   (step.code ? 'rate limited' : 'success')
                 }
                 aria-pressed={active}
-                onKeyDown={(e) => {
-                  const offset = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
-                  const next =
-                    e.key === 'Home'
-                      ? 0
-                      : e.key === 'End'
-                        ? steps.length - 1
-                        : offset
-                          ? i + offset
-                          : null
-                  if (next === null) return
-                  e.preventDefault()
-                  if (next < 0 || next >= steps.length) return
-                  const buttons =
-                    e.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('.request')
-                  buttons[next]?.focus()
-                  onSelect(next)
+                tabIndex={i === (highlight[0] ?? 0) ? 0 : -1}
+                onPointerEnter={(e) => {
+                  if (cursor === null && e.pointerType === 'mouse') peek([i])
                 }}
+                onPointerLeave={() => peek([])}
+                onFocus={() => {
+                  if (cursor === null) peek([i])
+                }}
+                onBlur={() => peek([])}
                 title={
                   'Request ' +
                   (i + 1) +
