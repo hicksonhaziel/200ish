@@ -12,14 +12,22 @@ Kept pages                  1  2  1  2  3  4  5  6  7  8
 Clean restart               1  2  3  4  5  6  7  8  9 10
 ```
 
-## Run the SDK demo
+## Open the playground
 
-Use Node.js 22.13 or newer.
+Run the commands below, then open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose **Discard partial rows** to see the same request sequence produce a complete file. [Read the walkthrough](docs/playground.md).
 
 ```sh
 git clone https://github.com/hicksonhaziel/200ish.git
 cd 200ish
 npm ci
+npm run dev
+```
+
+## Run the SDK demo
+
+Use Node.js 22.13 or newer.
+
+```sh
 npm run demo
 npm test
 ```

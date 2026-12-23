@@ -87,6 +87,7 @@ export function checkIds(actual: readonly string[]): Output {
 export const traceSchema = z
   .strictObject({
     fixture: z.literal(FIXTURE),
+    source: z.literal('browser').optional(),
     scenario: scenarioSchema,
     steps: z.array(stepSchema).max(MAX_REQUESTS),
     output: outputSchema.nullable(),

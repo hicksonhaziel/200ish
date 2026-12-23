@@ -1,0 +1,33 @@
+# Inspect a broken export
+
+Start from the checkout with `npm ci` and `npm run dev`. Open the local address Vite prints. Every simulation runs in your browser with a fixed set of synthetic account IDs. The browser never asks for an RPC key or makes a blockchain request.
+
+## Follow one duplicate
+
+1. **Read the result.** The example asks for 10,000 accounts. The CSV has 10,000 data rows, but only 8,000 unique IDs.
+2. **Select the red request.** HTTP delivered a response successfully. The JSON-RPC body contains error `-32005`. The SDK stops the scan and the sample exporter chooses to restart. Toggle Request and Response to inspect the cursor. Successful response bodies abbreviate the 1,000 accounts.
+3. **Select Find first repeat.** Rows 1 and 2,001 contain the same public key. In the inspector, select either source request to see the corresponding page. Request 04 delivered page 1 again.
+4. **Look at Missing.** The last 2,000 expected accounts never made it into the file. The exporter had already filled its 10,000-row allowance. Missing rows use the fixture's positions because these IDs have no row in the export.
+5. **Choose Discard partial rows.** The revised exporter clears its buffer before restarting. The same 13 requests now yield the complete set. Download the CSV before and after to compare the public keys yourself.
+
+The page map is in output order. Each block represents 1,000 rows and each square represents ten. Repeated blocks have a restart symbol and a different color. Select a block to jump to its rows. Search by a one-based row number or a case-sensitive public key fragment.
+
+## Change the case
+
+**Fail on** changes the first rejected page. The server rejects that cursor once, then the example starts a second scan from the beginning. **Replay** steps through the requests at an illustrative speed. It does not measure latency.
+
+| Rejected page | Requests | Repeated rows | Missing IDs |
+| --- | ---: | ---: | ---: |
+| 2 | 12 | 1,000 | 1,000 |
+| 3 | 13 | 2,000 | 2,000 |
+| 7 | 17 | 4,000 | 4,000 |
+
+These counts describe the buggy capped export. At page 7, six original pages are already in the buffer. Only four pages of the new scan fit. Clearing the buffer recovers every ID for all three choices.
+
+## Move between browser and terminal
+
+- **Share** copies only the version, page and restart policy in the URL fragment. The recipient needs access to the same site. It never shares a local endpoint or imported file.
+- **Save trace** exports a compact JSON file marked as a browser simulation. **Import trace** also opens records from the [local CLI](local.md#command-line). The viewer checks the schema, request sequence and count consistency. It cannot authenticate a trace or recompute IDs from the summary.
+- **Copy agent task** copies a prompt scoped to the current failure page. [Connect an MCP client](mcp.md) to exercise your project, then ask it to compare two runs.
+
+The browser uses the same fixture and output checker as the local server. The [browser tests](../e2e/playground.spec.ts) compare the downloaded CSV byte for byte with the file produced by the SDK example.

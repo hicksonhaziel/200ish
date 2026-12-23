@@ -12,11 +12,16 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs examples/export/*.test.mjs",
-    "format": "prettier --write src test examples",
-    "format:check": "prettier --check src test examples",
-    "demo": "npm run build --silent && node dist/cli.js demo"
+    "build": "npm run build:cli && npm run build:web",
+    "test": "npm run build:cli && node --test test/*.test.mjs examples/export/*.test.mjs",
+    "format": "prettier --write src test examples e2e *.ts index.html",
+    "format:check": "prettier --check src test examples e2e *.ts index.html",
+    "demo": "npm run build:cli --silent && node dist/cli.js demo",
+    "dev": "vite",
+    "build:cli": "tsc -p tsconfig.json",
+    "build:web": "tsc -p tsconfig.web.json && vite build",
+    "preview": "vite preview",
+    "test:web": "npm run build && playwright test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -25,9 +30,23 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "lucide-react": "1.95.0",
     "prettier": "3.10.3",
-    "typescript": "6.0.3"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.5"
   },
   "overrides": {
     "jayson": {
