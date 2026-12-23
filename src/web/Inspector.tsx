@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Braces, Check, Code2, RotateCcw, X } from 'lucide-react'
 import { useState } from 'react'
 import { cursorFor, METHOD, PAGE_SIZE, PAGE_COUNT, PROGRAM, type Step } from '../core/fixture'
-import { format, pad, REPO, type Selection, type View, type Policy } from './model'
+import { explainStep, format, pad, REPO, type Selection, type View, type Policy } from './model'
 import { CopyButton } from './components'
 
 export function RequestInfo({ step, index }: { step: Step; index: number }) {
@@ -255,21 +255,7 @@ export function Inspector({ view, policy, selection, select, toggle, playing }: 
           <>
             <RequestInfo step={steps[selection.index]!} index={selection.index} />
             <p className="explanation">
-              {steps[selection.index]!.code ? (
-                <>
-                  The SDK reported a rate limit on <strong>page {failed + 1}</strong>. The exporter
-                  restarted{' '}
-                  {clean
-                    ? 'with an empty list. Each account appears once.'
-                    : 'but kept the first ' + format(failed * PAGE_SIZE) + ' rows.'}
-                </>
-              ) : (
-                <>
-                  {selection.index === steps.length - 1
-                    ? 'The final cursor is null. The server sent every page.'
-                    : 'The exporter received 1,000 accounts and a cursor for the next page.'}
-                </>
-              )}
+              {explainStep(view.frames[selection.index]!, view, policy, playing)}
             </p>
           </>
         ) : (

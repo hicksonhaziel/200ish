@@ -110,9 +110,18 @@ type FileProps = {
   cursor: number | null
   clean: boolean
   firstPair: boolean
+  paused: boolean
 }
 
-export function ExportFile({ view, selection, select, cursor, clean, firstPair }: FileProps) {
+export function ExportFile({
+  view,
+  selection,
+  select,
+  cursor,
+  clean,
+  firstPair,
+  paused,
+}: FileProps) {
   const [filter, setFilter] = useState<Filter>(firstPair ? 'Repeated' : 'All rows')
   const [start, setStart] = useState(0)
   const [query, setQuery] = useState('')
@@ -124,12 +133,10 @@ export function ExportFile({ view, selection, select, cursor, clean, firstPair }
   const { page } = record.scenario
   const history = record.steps
   const complete = !output.repeated && !output.missing && !output.unexpected
-  const taking = cursor === null ? blocks : blocks.filter((b) => b.request <= cursor)
+  const frame = cursor === null ? null : view.frames[cursor - 1]!
   const pendingFirst = playing && clean && cursor <= page
-  const visibleRows = pendingFirst
-    ? Math.min(cursor, page - 1) * PAGE_SIZE
-    : taking.length * PAGE_SIZE
-  const unique = pendingFirst ? visibleRows : new Set(taking.map((b) => b.page)).size * PAGE_SIZE
+  const visibleRows = frame?.visible ?? output.rows
+  const unique = frame?.unique ?? output.unique
 
   function changeFilter(value: Filter) {
     setStart(0)
@@ -193,7 +200,7 @@ export function ExportFile({ view, selection, select, cursor, clean, firstPair }
             accounts.csv
           </h2>
           {playing ? (
-            <span className="badge running">Scanning…</span>
+            <span className="badge running">{paused ? 'Paused' : 'Scanning…'}</span>
           ) : complete ? (
             <span className="badge good">
               <Check />
@@ -341,9 +348,7 @@ export function ExportFile({ view, selection, select, cursor, clean, firstPair }
             const p = absent ? block + 1 : blocks[block]!.page
             const request = absent
               ? history.findIndex((s) => s.page === p && !s.code) + 1
-              : pendingFirst
-                ? block + 1
-                : blocks[block]!.request
+              : (frame?.sourceRequests[block] ?? blocks[block]!.request)
             const selected =
               selection.kind === (absent ? 'missing' : 'row') && selection.index === i
             const linked = !absent && selection.kind === 'row' && match === selection.index

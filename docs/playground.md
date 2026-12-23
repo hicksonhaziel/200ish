@@ -24,6 +24,19 @@ Open **Import trace** and choose `before.trace.json` from the download or a trac
 
 An em dash means no output was submitted. The trace records a result, so it cannot independently establish what was in the original CSV. Run the [local assertion](local.md) on that CSV to verify its contents.
 
+## Step through the restart
+
+Choose **Replay** to watch the scan. Choose **Pause** or select a request to freeze it. The step button beside Replay also starts at request 1 with playback paused.
+
+| At the first failure on page 3 | What to inspect |
+| --- | --- |
+| Request 03 | The first 2,000 accounts are still in memory. The error adds no rows. |
+| Request 04 | Page 1 arrives again. The broken exporter has 3,000 rows but only 2,000 distinct keys. |
+| Request 12 | Page 9 arrives. All 10,000 file positions are already taken. |
+| Request 13 | The server has sent 12,000 accounts across the two attempts. The exporter keeps the first 10,000 rows. |
+
+Use the left and right arrow keys on a focused request to move one step. Home and End jump to the first and last requests. Escape returns to the finished file. With **Discard partial rows** active, pause at request 04 again. The buffer now contains just the new 1,000 rows.
+
 ## Change the case
 
 **Fail on** changes the first rejected page. The server rejects that cursor once, then the example starts a second scan from the beginning. **Replay** steps through the requests at an illustrative speed. It does not measure latency.

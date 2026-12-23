@@ -320,8 +320,135 @@ kbd,
   width: 14px;
   color: var(--ink);
 }
+.replay-controls {
+  display: flex;
+  background: var(--ink);
+  border-radius: 8px;
+  color: #fff;
+}
 .btn.replay {
-  min-width: 99px;
+  min-width: 100px;
+  padding-inline: 10px;
+  border-radius: 8px 0 0 8px;
+}
+.step-button {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  border-left: 1px solid #ffffff40;
+  border-radius: 0 8px 8px 0;
+}
+.step-button:hover:not(:disabled) {
+  background: #383b37;
+}
+.scrubber,
+.scrub-buttons,
+.step-meaning,
+.scrub-counts {
+  display: flex;
+  align-items: center;
+}
+.scrubber {
+  border-top: 1px solid var(--line-light);
+  padding-top: 12px;
+  margin: 14px 0 -5px;
+  gap: 20px;
+  font-size: 13px;
+}
+.scrub-buttons {
+  background: var(--quiet);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 12px;
+  gap: 6px;
+}
+.scrub-buttons .icon-btn {
+  width: 36px;
+  height: 32px;
+}
+.scrub-buttons .icon-btn:hover:not(:disabled) {
+  background: #e9eae3;
+}
+.step-meaning {
+  gap: 10px;
+}
+.step-meaning strong {
+  font-weight: 600;
+}
+.scrub-counts {
+  margin-left: auto;
+  font: 400 12px var(--font-mono);
+  gap: 18px;
+  color: var(--muted);
+}
+.end-replay {
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .scrubber {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .scrub-counts {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .step-meaning {
+    flex-basis: 100%;
+    font-size: 12px;
+    order: 3;
+  }
+}
+@media (max-width: 740px) {
+  .replay-controls {
+    flex: 1;
+  }
+}
+@media (max-width: 550px) {
+  .timeline:has(.scrubber) .count {
+    display: none;
+  }
+  .scrub-counts {
+    flex-direction: column;
+    align-items: end;
+    gap: 4px;
+  }
+  .step-meaning {
+    align-items: baseline;
+  }
+  .step-meaning strong {
+    white-space: nowrap;
+  }
+  .replay-controls .replay {
+    min-width: 74px;
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 380px) {
+  .run-controls {
+    gap: 6px;
+  }
+  .run-controls .btn.share {
+    width: 38px;
+  }
+  .run-controls .select-control {
+    padding-left: 7px;
+    gap: 4px;
+  }
+  .replay-controls .replay {
+    padding: 0 5px;
+    min-width: 65px;
+  }
+  .replay-controls .replay svg {
+    display: none;
+  }
+  .step-button {
+    width: 32px;
+  }
+  .end-replay svg {
+    display: none;
+  }
 }
 .replay .lucide {
   width: 14px;
@@ -443,9 +570,18 @@ kbd,
 .mobile-legend {
   display: none;
 }
-.request.pending,
+.request.pending {
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+  border-color: #c6c9be;
+}
 .restart.pending {
-  opacity: 0.35;
+  color: var(--muted);
+}
+.request.pending:hover {
+  border-color: var(--ink);
+  border-style: solid;
 }
 .workspace {
   display: grid;

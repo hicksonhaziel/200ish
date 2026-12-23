@@ -6,7 +6,8 @@ import {
   CircleHelp,
   FileDown,
   Link2,
-  Square,
+  Pause,
+  StepForward,
   Play,
   RotateCcw,
   SlidersHorizontal,
@@ -45,6 +46,7 @@ export function App() {
   const [panel, setPanel] = useState<Panel>(null)
   const [record, setRecord] = useState<Trace | null>(null)
   const [cursor, setCursor] = useState<number | null>(null)
+  const [paused, setPaused] = useState(false)
   const [revision, setRevision] = useState(0)
   const [firstPair, setFirstPair] = useState(false)
   const playing = cursor !== null
@@ -67,6 +69,7 @@ export function App() {
 
   function choose(next: Settings, first = false) {
     setRecord(null)
+    setPaused(false)
     setCursor(null)
     setSettings(next)
     setRevision((i) => i + 1)
@@ -91,35 +94,53 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  function replay() {
-    setRevision((i) => i + 1)
-    setFirstPair(false)
-    if (playing) {
-      setCursor(null)
-      setSelection(failedRequest(page))
-      return
+  function finish() {
+    setPaused(false)
+    setCursor(null)
+    setSelection(failedRequest(page))
+  }
+  function seek(request: number, pause = true) {
+    if (!playing) {
+      setRevision((i) => i + 1)
+      setFirstPair(false)
     }
-    setCursor(1)
-    setSelection({ kind: 'request', index: 0 })
+    setPaused(pause)
+    setCursor(request)
+    setSelection({ kind: 'request', index: request - 1 })
+  }
+  function replay() {
+    if (!playing) seek(1, false)
+    else if (paused && cursor === steps.length) finish()
+    else setPaused(!paused)
   }
   useEffect(() => {
-    if (cursor === null) return
+    if (cursor === null || paused) return
     const done = cursor >= steps.length
     const timer = setTimeout(
       () => {
         setCursor(done ? null : cursor + 1)
         setSelection(done ? failedRequest(page) : { kind: 'request', index: cursor })
       },
-      cursor === page ? 1150 : done ? 450 : 285,
+      cursor === page ? 1400 : done ? 660 : 415,
     )
     return () => clearTimeout(timer)
-  }, [cursor, steps, page])
+  }, [cursor, steps, page, paused])
+  useEffect(() => {
+    if (!playing || panel) return
+    function stop(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setCursor(null)
+        setPaused(false)
+        setSelection(failedRequest(page))
+        document.querySelector<HTMLButtonElement>('.replay')?.focus()
+      }
+    }
+    window.addEventListener('keydown', stop)
+    return () => window.removeEventListener('keydown', stop)
+  }, [playing, panel, page])
   function open(v: Panel) {
     setPanel(v)
-    if (playing) {
-      setCursor(null)
-      setSelection(failedRequest(page))
-    }
+    if (playing) setPaused(true)
   }
   const result = clean
     ? 'All 10,000 expected IDs appear exactly once.'
@@ -169,19 +190,30 @@ export function App() {
                 </select>
                 <ChevronDown />
               </label>
-              <button className="btn primary replay" onClick={replay}>
-                {playing ? (
-                  <>
-                    <Square fill="currentColor" />
-                    End replay
-                  </>
-                ) : (
-                  <>
-                    <Play fill="currentColor" />
-                    Replay
-                  </>
-                )}
-              </button>
+              <div className="replay-controls">
+                <button className="btn primary replay" onClick={replay}>
+                  {playing && !paused ? (
+                    <>
+                      <Pause fill="currentColor" />
+                      Pause
+                    </>
+                  ) : (
+                    <>
+                      <Play fill="currentColor" />
+                      {playing ? (cursor === steps.length ? 'Finish' : 'Resume') : 'Replay'}
+                    </>
+                  )}
+                </button>
+                <button
+                  className="step-button"
+                  title="Step through requests"
+                  aria-label="Step through requests"
+                  disabled={cursor === steps.length}
+                  onClick={() => seek((cursor ?? 0) + 1)}
+                >
+                  <StepForward />
+                </button>
+              </div>
               <CopyButton
                 className="btn secondary share"
                 text={
@@ -201,13 +233,21 @@ export function App() {
             </div>
           </div>
           <div className="sr-only" role="status">
-            {playing ? 'Replaying the account scan' : result}
+            {playing
+              ? paused
+                ? 'Paused at request ' + cursor
+                : 'Replaying the account scan'
+              : result}
           </div>
           <Timeline
             steps={steps}
             highlight={highlight}
             cursor={cursor}
-            onSelect={(index) => select({ kind: 'request', index })}
+            onSelect={(index) => (playing ? seek(index + 1) : select({ kind: 'request', index }))}
+            frame={cursor ? view.frames[cursor - 1]! : null}
+            paused={paused}
+            seek={seek}
+            finish={finish}
           />
           <div className="workspace">
             <ExportFile
@@ -217,6 +257,7 @@ export function App() {
               cursor={cursor}
               clean={clean}
               firstPair={firstPair}
+              paused={paused}
               key={revision}
             />
             <Inspector

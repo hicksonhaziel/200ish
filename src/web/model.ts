@@ -1,5 +1,6 @@
 import { expectedIds, PAGE_SIZE, scenarioSchema, type Scenario } from '../core/fixture'
 import { traceSchema, type Trace } from '../core/report'
+import { replay, type Snapshot } from '../core/replay'
 import { simulate } from '../core/simulate'
 
 export const REPO = 'https://github.com/hicksonhaziel/200ish'
@@ -55,7 +56,16 @@ export function createView({ page, policy }: Settings) {
       repeated: (pairs.get(offset) ?? offset) < offset,
     }
   })
-  return { record, ids, blocks, pairs, repeats, missing, expected }
+  return {
+    record,
+    ids,
+    blocks,
+    pairs,
+    repeats,
+    missing,
+    expected,
+    frames: replay(record.steps, policy),
+  }
 }
 export type View = ReturnType<typeof createView>
 export type Selection =
@@ -65,6 +75,71 @@ export const format = (value: number) => value.toLocaleString('en-US')
 export const pad = (value: number) => String(value).padStart(2, '0')
 export function shorten(id: string, len = 7) {
   return id.slice(0, len) + '…' + id.slice(-len)
+}
+
+export function explainStep(frame: Snapshot, view: View, policy: Policy, inReplay: boolean) {
+  const step = view.record.steps[frame.request - 1]!
+  const prior = format((view.record.scenario.page - 1) * PAGE_SIZE)
+  if (frame.disposition === 'limited') {
+    if (inReplay)
+      return 'Rate limited on page ' + step.page + '. The SDK stopped after ' + prior + ' rows.'
+    return policy === 'discard'
+      ? 'The SDK stopped on page ' +
+          step.page +
+          '. Discarding the first ' +
+          prior +
+          ' rows lets the second attempt write every ID once.'
+      : 'The SDK stopped on page ' +
+          step.page +
+          '. Keeping the first ' +
+          prior +
+          ' rows on restart pushed ' +
+          format(view.record.output!.missing) +
+          ' accounts out of the CSV.'
+  }
+  if (frame.disposition === 'trimmed')
+    return (
+      'Page ' +
+      step.page +
+      ' arrived after the 10,000-row cut. Its ' +
+      format(PAGE_SIZE) +
+      ' rows were trimmed from the export.'
+    )
+  if (frame.disposition === 'discarded' && !inReplay)
+    return (
+      'The retry cleared these ' +
+      format(PAGE_SIZE) +
+      ' rows. Request ' +
+      pad(view.record.scenario.page + step.page) +
+      ' supplied the final copy of page ' +
+      step.page +
+      '.'
+    )
+  if (frame.disposition === 'repeated')
+    return (
+      'Page ' +
+      step.page +
+      ' was already in memory. This request added ' +
+      format(PAGE_SIZE) +
+      ' repeated rows.'
+    )
+  if (frame.cleared)
+    return (
+      'The new attempt cleared ' +
+      format(frame.cleared) +
+      ' partial rows and started again from page 1.'
+    )
+  if (step.page === 10)
+    return 'The final cursor is null. The exporter now has all 10,000 distinct accounts.'
+  return (
+    'Page ' +
+    step.page +
+    ' added ' +
+    format(PAGE_SIZE) +
+    ' accounts. The exporter now holds ' +
+    format(frame.buffered) +
+    ' rows.'
+  )
 }
 
 export function download(name: string, content: string, type: string) {
