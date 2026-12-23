@@ -1,5 +1,5 @@
 import { test } from 'node:test'
-import { traceSchema, PROGRAM } from '200ish'
+import { traceSchema, parseTraceDocument, PROGRAM } from '200ish'
 import { agentTask } from '../dist/core/agent.js'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -74,7 +74,13 @@ test('an MCP session can hand endpoints to project tests and compare the finishe
   assert.equal(diff.after.output.unique, 10000)
   const trace = await client.readResource({ uri: 'ish://runs/' + b.runId + '/trace.json' })
   const recorded = traceSchema.parse(JSON.parse(trace.contents[0].text))
-  assert.deepEqual(recorded, (await ok('inspect_run', { runId: b.runId })).record)
+  const inspection = await ok('inspect_run', { runId: b.runId })
+  assert.deepEqual(recorded, inspection.record)
+  assert.deepEqual(parseTraceDocument(JSON.stringify(inspection)), recorded)
+  assert.throws(
+    () => parseTraceDocument(JSON.stringify({ ...inspection, verdict: 'failed' })),
+    /does not match/,
+  )
   assert.doesNotMatch(trace.contents[0].text, /127\.0\.0\.1|local-only|api_key/)
   assert.doesNotMatch(JSON.stringify(diff), /127\.0\.0\.1|api_key/)
   assert.deepEqual(await ok('close_run', { runId: a.runId }), { closed: true })

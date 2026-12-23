@@ -156,3 +156,44 @@ export function compare(before: Trace, after: Trace) {
     after: summarize(after),
   }
 }
+
+// inspect_run and a single CLI --json result wrap the same trace. Recompute
+// the summary and reject unknown fields, including any connection metadata.
+const inspectionSchema = z.strictObject({
+  record: traceSchema,
+  verdict: z.enum(['passed', 'failed', 'unverified']),
+  faultReached: z.boolean(),
+  terminalSeen: z.boolean(),
+  reasons: z.array(z.string().max(100)).max(6),
+})
+
+export function parseTraceDocument(text: string): Trace {
+  if (new TextEncoder().encode(text).length > 65536) throw new Error('Use a trace up to 64 KiB.')
+  let value: unknown
+  try {
+    value = JSON.parse(text.replace(/^\uFEFF/, ''))
+  } catch {
+    throw new Error('This is not a valid 200ish trace. Paste one JSON object without code fences.')
+  }
+  if (value && typeof value === 'object' && 'record' in value) {
+    const inspection = inspectionSchema.safeParse(value)
+    if (inspection.success) {
+      const { record, verdict, faultReached, terminalSeen, reasons } = inspection.data
+      const actual = assess(record)
+      if (
+        actual.verdict === verdict &&
+        actual.faultReached === faultReached &&
+        actual.terminalSeen === terminalSeen &&
+        JSON.stringify(actual.reasons) === JSON.stringify(reasons)
+      )
+        return record
+      throw new Error('The supplied verdict does not match the recorded counts or requests.')
+    }
+  } else {
+    const trace = traceSchema.safeParse(value)
+    if (trace.success) return trace.data
+  }
+  throw new Error(
+    'This is not a valid 200ish v1 trace. Use a saved trace or the JSON result of inspect_run.',
+  )
+}

@@ -1,5 +1,5 @@
 import { expectedIds, PAGE_SIZE, scenarioSchema, type Scenario } from '../core/fixture'
-import { traceSchema, type Trace } from '../core/report'
+import { parseTraceDocument, type Trace } from '../core/report'
 import { replay, type Snapshot } from '../core/replay'
 import { simulate } from '../core/simulate'
 
@@ -144,15 +144,10 @@ export function download(name: string, content: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export async function readTrace(file: File): Promise<Trace> {
-  if (file.size > 65536) throw new Error('Choose a 200ish trace under 64 KiB.')
-  try {
-    return traceSchema.parse(JSON.parse(await file.text()))
-  } catch {
-    throw new Error(
-      'This file is not a valid 200ish v1 trace. Use the JSON file saved with --trace.',
-    )
-  }
+export async function readTrace(file: File | string): Promise<Trace> {
+  if (typeof file === 'string') return parseTraceDocument(file)
+  if (file.size > 65536) throw new Error('Choose a 200ish trace up to 64 KiB.')
+  return parseTraceDocument(await file.text())
 }
 
 export { agentTask } from '../core/agent'

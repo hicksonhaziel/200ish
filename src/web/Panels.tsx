@@ -12,10 +12,22 @@ function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; befor
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
-  async function load(file: File | undefined) {
+  const [paste, setPaste] = useState(false)
+  const [json, setJson] = useState('')
+  const pending = useRef(0)
+  function switchMode(on: boolean) {
+    pending.current++
+    setPaste(on)
+    setDrag(false)
+    setError('')
+    setJson('')
+  }
+  async function load(file: File | string | undefined) {
     if (!file) return
+    const revision = ++pending.current
     try {
       const next = await readTrace(file)
+      if (revision !== pending.current) return
       if (before) {
         try {
           compare(before, next)
@@ -25,7 +37,7 @@ function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; befor
       }
       onLoad(next)
     } catch (e) {
-      setError((e as Error).message)
+      if (revision === pending.current) setError((e as Error).message)
     }
   }
   function drop(e: DragEvent) {
@@ -42,40 +54,94 @@ function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; befor
             ' with fault policy “' +
             before.scenario.fault +
             '”.'
-          : 'Open a trace from the CLI or playground.'}{' '}
-        The file stays in this browser.
+          : 'Open a trace from the playground, CLI or MCP.'}{' '}
+        Data stays in this browser.
       </p>
-      <input
-        hidden
-        ref={input}
-        type="file"
-        accept=".json,application/json"
-        aria-label="Trace file"
-        onChange={(e) => {
-          void load(e.target.files?.[0])
-          e.target.value = ''
-        }}
-      />
-      <button
-        className={'drop-area' + (drag ? ' dragging' : '')}
-        onDragOver={(e) => {
-          e.preventDefault()
-          setDrag(true)
-        }}
-        onDragLeave={() => setDrag(false)}
-        onDrop={drop}
-        onClick={() => input.current?.click()}
-      >
-        <Upload />
-        <b>Choose a file or drop it here</b>
-        <span>200ish trace · JSON · up to 64 KiB</span>
-      </button>
+      <div className="segment" role="group" aria-label="Trace input">
+        <button
+          aria-pressed={!paste}
+          onClick={() => {
+            if (paste) switchMode(false)
+          }}
+        >
+          Choose file
+        </button>
+        <button
+          aria-pressed={paste}
+          onClick={() => {
+            if (!paste) switchMode(true)
+          }}
+        >
+          Paste JSON
+        </button>
+      </div>
+      {paste ? (
+        <form
+          className="paste-trace"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void load(json)
+          }}
+        >
+          <label htmlFor="trace-json">Trace or inspect_run result · Up to 64 KiB</label>
+          <textarea
+            id="trace-json"
+            autoFocus
+            value={json}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            placeholder={'{ "fixture": "solami-accounts-v1", … }'}
+            onChange={(e) => {
+              pending.current++
+              setJson(e.target.value)
+              setError('')
+            }}
+          />
+          <p className="fine">
+            Use a saved trace or a single CLI result from --json. Keep private run URLs and
+            credentials out of this field.
+          </p>
+          <button className="btn primary" disabled={!json.trim()}>
+            {before ? 'Compare this trace' : 'Open trace'}
+            <ArrowRight />
+          </button>
+        </form>
+      ) : (
+        <>
+          <input
+            hidden
+            ref={input}
+            type="file"
+            accept=".json,application/json"
+            aria-label="Trace file"
+            onChange={(e) => {
+              void load(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
+          <button
+            className={'drop-area' + (drag ? ' dragging' : '')}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDrag(true)
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={drop}
+            onClick={() => input.current?.click()}
+          >
+            <Upload />
+            <b>Choose a file or drop it here</b>
+            <span>200ish trace · JSON · up to 64 KiB</span>
+          </button>
+        </>
+      )}
       {error && (
         <p className="failure" role="alert">
           {error}
         </p>
       )}
-      {!before && (
+      {!before && !paste && (
         <>
           <h3>Generate an example</h3>
           <Snippet text="node dist/cli.js demo --case restart-cap --trace broken.trace.json" />

@@ -83,7 +83,7 @@ codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp
 
 > Call run_example for page 3. Explain why the two files have the same length. Show the first repeated row and the count of missing IDs.
 
-For a project audit, choose [`audit_export`](docs/mcp.md#prompts-and-resources) or **Copy agent task** in the playground. The host runs your test. The server provides the fixture, checks the output and exposes a portable trace.
+For a project audit, choose [`audit_export`](docs/mcp.md#prompts-and-resources) or **Copy agent task** in the playground. The host runs your test. The server provides the fixture, checks the output and exposes a portable trace. Paste the structured result of `inspect_run` into **Import trace → Paste JSON** to explore it in the browser.
 
 ## What runs where
 

@@ -428,3 +428,41 @@ test('link page coverage and row sources while keeping the selected request pinn
   await button(page, 'By page').click()
   await expect(grid.locator('.gap-page,.repeated')).toHaveCount(0)
 })
+
+test('paste single CLI and MCP inspection results without trusting their supplied verdict', async ({
+  page,
+}) => {
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    'dist/cli.js',
+    'demo',
+    '--case',
+    'restart-cap',
+    '--json',
+  ])
+  const input = JSON.parse(stdout)
+  const kit = unzipSync(await readFile('docs/200ish.zip'))
+  await page.goto('/200ish.html')
+  await button(page, 'Import trace').click()
+  await button(page, 'Paste JSON').click()
+  const box = page.getByRole('textbox', { name: /Trace or inspect_run/ })
+  await expect(box).toBeFocused()
+  await accessible(page)
+  for (const [value, message] of [
+    [JSON.stringify({ ...input, verdict: 'passed' }), 'does not match'],
+    [JSON.stringify({ ...input, rpcUrl: 'private' }), 'valid 200ish'],
+    ['x'.repeat(65537), '64 KiB'],
+    ['unrelated', 'one JSON object'],
+  ] as const) {
+    await box.fill(value)
+    await button(page, 'Open trace').click()
+    await expect(page.getByRole('alert')).toContainText(message)
+  }
+  await box.fill(stdout)
+  await button(page, 'Open trace').press('Enter')
+  await expect(page.getByText('failed', { exact: true })).toBeVisible()
+  await button(page, 'Compare traces').click()
+  await button(page, 'Paste JSON').click()
+  await box.fill(Buffer.from(kit['after.trace.json']!).toString('utf8'))
+  await button(page, 'Compare this trace').click()
+  await expect(page.getByRole('dialog')).toContainText('2,000 fewer missing IDs')
+})

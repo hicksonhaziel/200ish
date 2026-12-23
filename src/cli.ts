@@ -2,7 +2,7 @@
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import { analyzeCsv, CSV_LIMIT, parseAccountCsv } from './core/csv.js'
 import { parseArgs } from 'node:util'
-import { assess, compare, traceSchema, type Trace } from './core/report.js'
+import { assess, compare, parseTraceDocument, type Trace } from './core/report.js'
 import { scenarioSchema, type Scenario } from './core/fixture.js'
 import { attachCase } from './node/client.js'
 import { captureExample, requireExampleSdk } from './node/example.js'
@@ -56,7 +56,7 @@ async function smallFile(path: string, max: number) {
 async function readTraceFile(path: string) {
   const raw = await smallFile(path, 65536)
   try {
-    return traceSchema.parse(JSON.parse(raw))
+    return parseTraceDocument(raw)
   } catch {
     throw new Error('Invalid 200ish trace')
   }

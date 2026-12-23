@@ -63,7 +63,9 @@ Clients that support [MCP prompts and resources](https://modelcontextprotocol.io
 | Resource `ish://fixture/solami-accounts-v1` | Read the exact RPC method, parameters, cursor rules, dummy token, limits and output requirements. |
 | Template `ish://runs/{runId}/trace.json` | Read a snapshot of a run in this session. It contains the same JSON as the `record` field of `inspect_run`. |
 
-To bring a result into the playground, save the trace resource’s **text** as `before.trace.json` before closing the run. Save a second file after testing the fix. Open **Import trace** and **Compare traces**. Clients with only tool support can save just the `record` field of `inspect_run`. Keep the `start_run` response private.
+To bring a result into the playground, open **Import trace → Paste JSON**. Paste the resource text or the structured result of `inspect_run`. To compare a fix, start a fresh run with the same settings and paste that result under **Compare traces**. The viewer recomputes the verdict from the recorded counts and rejects a conflicting summary.
+
+You can also save the resource text or just the `record` field as a trace file. Copy evidence before calling `close_run`. Keep the `start_run` response private because it includes the temporary RPC URL.
 
 ### What is shared
 

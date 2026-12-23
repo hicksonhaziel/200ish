@@ -384,3 +384,35 @@
     min-height: 36px;
   }
 }
+.paste-trace {
+  display: grid;
+  gap: 10px;
+}
+.paste-trace label {
+  font-weight: 560;
+  font-size: 13px;
+}
+.paste-trace textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--quiet);
+  line-height: 1.6;
+  font: 400 13px/1.55 var(--font-mono);
+  color: var(--ink);
+  border-radius: 8px;
+  min-height: 140px;
+  resize: vertical;
+}
+.paste-trace button {
+  justify-self: end;
+}
+@media (max-width: 555px) {
+  .paste-trace textarea {
+    font-size: 16px;
+  }
+  .paste-trace button {
+    width: 100%;
+  }
+}

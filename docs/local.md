@@ -131,6 +131,8 @@ Build once with `npm run build`. The commands below use the resulting local CLI.
 
 Run both versions against the same fault page and policy. Save each run to a different trace file. `compare` rejects mismatched scenarios and tells you whether page visits and error codes matched. `--json` includes a source label for each record. With `compare --assert`, only the **second** result must pass. A failed or unverified second trace returns exit code 1.
 
+Both `inspect` and `compare` accept a plain trace or a single inspection result with its matching verdict. The same documents work in **Import trace → Paste JSON**. A two-run comparison summary lacks the individual request histories required for import.
+
 The command validates the structure and compares recorded counts. Traces have no account lists. Check the export at test time with `assertOutput` or `verify` to establish the counts.
 
 ### Check a CSV without an active run

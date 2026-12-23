@@ -48,6 +48,8 @@ Open **Import trace** and choose `before.trace.json` from the download or a trac
 
 <img src="images/comparison.png" width="540" alt="Comparing the two SDK traces shows the same request and row counts, with 2,000 missing IDs restored">
 
+**Paste JSON** accepts a trace object or the full inspection result from the CLI or MCP. For example, copy the single JSON object printed by `node dist/cli.js demo --case restart-cap --json`. Omit terminal warnings, Markdown code fences and the private endpoint from `start_run`. The viewer rejects extra fields and mismatched verdicts. Input is limited to 64 KiB and stays in the browser.
+
 An em dash means no output was submitted. The trace records a result, so it cannot independently establish what was in the original CSV. Run the [local assertion](local.md) on that CSV to verify its contents.
 
 ## Step through the restart
