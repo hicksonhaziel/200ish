@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.tgz
+*.trace.json
+*.csv
+test-results/
+playwright-report/
+.artifacts/
+.vite/

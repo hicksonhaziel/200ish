@@ -1,0 +1,26 @@
+# 200ish
+
+**Ten thousand rows. Eight thousand distinct accounts.**
+
+200ish reproduces an interrupted Solami account scan and checks the public keys that actually made it into the export. It runs with deterministic synthetic data and needs no RPC credentials.
+
+A retry can successfully fetch all ten pages and still produce a corrupt CSV. If an exporter keeps the first two pages, restarts from the beginning, and takes the first 10,000 rows, the first 2,000 accounts appear twice. The final 2,000 vanish.
+
+```text
+Requests       1  2  3×  ↻  1  2  3  4  5  6  7  8  9 10
+Kept pages                  1  2  1  2  3  4  5  6  7  8
+Clean restart               1  2  3  4  5  6  7  8  9 10
+```
+
+## Run the checks
+
+Use Node.js 22.13 or newer.
+
+```sh
+npm ci
+npm test
+```
+
+The core tests cover transient and persistent failures, reordered IDs, same-length substitutions, and invalid traces. A run with no submitted output stays **unverified**, even if the server returned the last page.
+
+[Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit returned as an error inside HTTP 200. The retry policies here are examples of application behavior. This independent project simulates the [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2) locally.
