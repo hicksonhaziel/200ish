@@ -18,6 +18,7 @@ import { Header, CopyButton, type Panel } from './components'
 import { Lab } from './Lab'
 import { hasLab } from './labClient'
 import { CheckCsv } from './CheckCsv'
+import { Recovery, ExportComparison } from './Recovery'
 import { Timeline } from './Timeline'
 import { Inspector } from './Inspector'
 import { ExportFile } from './ExportFile'
@@ -46,6 +47,7 @@ export function App() {
   const clean = policy === 'discard'
   const view = useMemo(() => createView(settings), [settings])
   const [selection, setSelection] = useState<Selection>(() => failedRequest(page))
+  const [comparing, setComparing] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
   const [mode, setMode] = useState<'playground' | 'lab' | 'file'>(() =>
     hasLab && (!location.hash || location.hash === '#lab') ? 'lab' : 'playground',
@@ -89,7 +91,16 @@ export function App() {
     finish()
     window.scrollTo(0, 0)
   }
+  function toggleRecovery() {
+    setComparing(false)
+    choose({ ...settings, policy: clean ? 'keep' : 'discard' })
+    if (matchMedia('(max-width: 850px)').matches)
+      requestAnimationFrame(() => {
+        document.getElementById('export')?.scrollIntoView({ block: 'nearest' })
+      })
+  }
   function choose(next: Settings, first = false) {
+    setComparing(false)
     setMode('playground')
     setSdkFile(null)
     setRecord(null)
@@ -293,7 +304,28 @@ export function App() {
             paused={paused}
             seek={seek}
             finish={finish}
-          />
+          >
+            {!playing && (
+              <Recovery
+                view={view}
+                policy={policy}
+                toggle={toggleRecovery}
+                compare={() => setComparing(true)}
+              />
+            )}
+          </Timeline>
+          {comparing && (
+            <ExportComparison
+              view={view}
+              policy={policy}
+              toggle={toggleRecovery}
+              close={() => setComparing(false)}
+              inspect={(index) => {
+                setComparing(false)
+                select({ kind: 'request', index })
+              }}
+            />
+          )}
           <div className="workspace">
             <ExportFile
               view={view}
@@ -310,13 +342,7 @@ export function App() {
               policy={policy}
               selection={selection}
               select={select}
-              toggle={() => {
-                choose({ ...settings, policy: clean ? 'keep' : 'discard' })
-                if (window.matchMedia('(max-width: 850px)').matches)
-                  requestAnimationFrame(() =>
-                    document.getElementById('export')?.scrollIntoView({ block: 'start' }),
-                  )
-              }}
+              toggle={toggleRecovery}
               playing={playing}
             />
           </div>

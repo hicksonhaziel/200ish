@@ -356,3 +356,34 @@ test('check a local CSV, find specific rows and export only aggregate counts', a
   }
   expect(requests.filter((url) => !url.startsWith('blob:'))).toEqual([])
 })
+
+test('compare the exact pages kept, cleared and trimmed on a restart', async ({ page }) => {
+  await page.goto('/')
+  await button(page, 'Compare exports').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('.receipt-outcome')).toContainText('Request 12 · Page 09')
+  await expect(dialog.locator('.receipt-outcome')).toContainText('Rows 8,001–9,000')
+  await dialog.getByRole('button', { name: /Request 04,/ }).click()
+  await expect(dialog.locator('.receipt-outcome')).toContainText(
+    'Rows 2,001–3,000 · Already in file',
+  )
+  await accessible(page)
+  await button(page, 'Inspect request 04').click()
+  await expect(page.getByRole('heading', { name: 'Request 04' })).toBeVisible()
+  await page.getByLabel('Fail on page').selectOption('7')
+  await button(page, 'Compare exports').click()
+  await expect(dialog.locator('.receipt-outcome')).toContainText('Request 14 · Page 07')
+  await expect(dialog.locator('.receipt-outcome')).toContainText('Missing from file')
+  await expect(dialog.locator('button .repeated')).toHaveCount(4)
+  await dialog.getByRole('button', { name: /Request 12,/ }).click()
+  await expect(dialog.locator('.receipt-outcome')).toContainText('First copy kept')
+  for (const width of [320, 390, 768, 1130]) {
+    await page.setViewportSize({ width, height: 740 })
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await dialog.getByRole('button', { name: 'Apply clean restart' }).click()
+  await expect(page.locator('.badge')).toHaveText('Verified')
+  await expect(page.locator('.badge')).toBeInViewport()
+  await expect(page.locator('.recovery')).toContainText('6,000 partial rows')
+})

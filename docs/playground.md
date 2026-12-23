@@ -16,6 +16,14 @@ To run from source, start from the checkout with `npm ci` and `npm run dev`. Ope
 
 The page map is in output order. Each block represents 1,000 rows and each square represents ten. Repeated blocks have a restart symbol and a different color. Select a block to jump to its rows. Search by a one-based row number or a case-sensitive public key fragment.
 
+## See where each page went
+
+**Compare exports** opens both restart strategies side by side for the same scan. The top cell of each pair shows the file that kept its partial rows. The bottom shows the file that cleared them. Select any pair to see the exact row positions in each file. **Inspect request** takes you back to the JSON for that page.
+
+<img src="images/restart.png" width="550" alt="Two restart strategies show the first two pages repeated and pages 9 and 10 cut off in the capped file">
+
+Try page 7. The first six pages arrived before the fault, leaving space for only four new pages. The second copies of pages 5 and 6 are cut off, but their first copies survived. Only pages 7–10 are missing. Select **Apply clean restart** to see every ID written once.
+
 ## Check your own export
 
 **Check CSV** reads a file created against the 200ish fixture. To see how it works before wiring up your project, choose **Check example CSV**. This serializes the current simulation and parses it like an imported file.
@@ -73,7 +81,7 @@ The browser uses the same fixture and output checker as the local server. The [b
 
 ## On a phone
 
-Select a request or a row to bring its inspector into view. After changing how the exporter restarts, the view returns to the new counts. [See the recovered export on a phone](images/phone.png).
+Select a request or a row to bring its inspector into view. Use **Back to rows** to return to the file. **Discard partial rows** is beside the timeline so you can try the fix without scrolling through the table. [See the recovered export on a phone](images/phone.png).
 
 ## Rebuild the download
 

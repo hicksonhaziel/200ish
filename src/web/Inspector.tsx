@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Braces, Check, Code2, RotateCcw, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Braces, Check, Code2, X } from 'lucide-react'
 import { useState } from 'react'
 import { cursorFor, METHOD, PAGE_SIZE, PAGE_COUNT, PROGRAM, type Step } from '../core/fixture'
 import { explainStep, format, pad, REPO, type Selection, type View, type Policy } from './model'
@@ -255,7 +255,7 @@ export function Inspector({ view, policy, selection, select, toggle, playing }: 
           <>
             <RequestInfo step={steps[selection.index]!} index={selection.index} />
             <p className="explanation">
-              {explainStep(view.frames[selection.index]!, view, policy, playing)}
+              {explainStep(view.frames[selection.index]!, view, playing)}
             </p>
           </>
         ) : (
@@ -264,7 +264,14 @@ export function Inspector({ view, policy, selection, select, toggle, playing }: 
       </div>
       <div className="policy">
         <div className="flex items-center justify-between gap-2">
-          <span className="policy-name">{clean ? 'Clean restart' : 'On restart'}</span>
+          <a
+            className="quiet"
+            target="_blank"
+            rel="noreferrer"
+            href="https://solami.dev/docs/troubleshooting#rate-limits"
+          >
+            Solami docs <ArrowUpRight />
+          </a>
           <button
             className="quiet"
             disabled={playing}
@@ -278,21 +285,18 @@ export function Inspector({ view, policy, selection, select, toggle, playing }: 
             {selection.kind === 'code' ? 'Hide code' : 'See code'}
           </button>
         </div>
-        <button
-          className={'btn full ' + (clean ? 'secondary' : 'primary')}
-          disabled={playing}
-          onClick={toggle}
-        >
-          {clean ? (
-            <>
-              <RotateCcw /> Keep partial rows
-            </>
-          ) : (
-            <>
-              Discard partial rows <ArrowRight />
-            </>
-          )}
-        </button>
+        <div className="mobile-recovery">
+          <button
+            className="quiet"
+            onClick={() => document.getElementById('export')?.scrollIntoView({ block: 'start' })}
+          >
+            <ArrowUp />
+            Back to rows
+          </button>
+          <button className="btn secondary" disabled={playing} onClick={toggle}>
+            {clean ? 'Restore broken CSV' : 'Apply clean restart'}
+          </button>
+        </div>
       </div>
     </aside>
   )

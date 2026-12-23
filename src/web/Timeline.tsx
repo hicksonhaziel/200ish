@@ -1,10 +1,11 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Check, CircleAlert, RotateCcw, X } from 'lucide-react'
 import type { Step } from '../core/fixture'
 import type { Snapshot } from '../core/replay'
 import { format, pad } from './model'
 
 type Props = {
+  children: ReactNode
   steps: Step[]
   highlight: number[]
   cursor: number | null
@@ -24,6 +25,7 @@ export function Timeline({
   paused,
   seek,
   finish,
+  children,
 }: Props) {
   return (
     <section className="timeline surface" aria-labelledby="timeline-title">
@@ -173,6 +175,7 @@ export function Timeline({
           </div>
         </div>
       )}
+      {children}
     </section>
   )
 }

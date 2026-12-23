@@ -4,6 +4,7 @@ import { App } from './App'
 import './styles.css'
 import './check.css'
 import './lab.css'
+import './playground.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

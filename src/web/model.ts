@@ -77,33 +77,26 @@ export function shorten(id: string, len = 7) {
   return id.slice(0, len) + '…' + id.slice(-len)
 }
 
-export function explainStep(frame: Snapshot, view: View, policy: Policy, inReplay: boolean) {
+export function explainStep(frame: Snapshot, view: View, inReplay: boolean) {
   const step = view.record.steps[frame.request - 1]!
   const prior = format((view.record.scenario.page - 1) * PAGE_SIZE)
   if (frame.disposition === 'limited') {
     if (inReplay)
       return 'Rate limited on page ' + step.page + '. The SDK stopped after ' + prior + ' rows.'
-    return policy === 'discard'
-      ? 'The SDK stopped on page ' +
-          step.page +
-          '. Discarding the first ' +
-          prior +
-          ' rows lets the second attempt write every ID once.'
-      : 'The SDK stopped on page ' +
-          step.page +
-          '. Keeping the first ' +
-          prior +
-          ' rows on restart pushed ' +
-          format(view.record.output!.missing) +
-          ' accounts out of the CSV.'
+    return (
+      'HTTP 200 means a response arrived. The JSON body says “Rate limited”, so the SDK stopped before it could return page ' +
+      step.page +
+      '.'
+    )
   }
   if (frame.disposition === 'trimmed')
     return (
       'Page ' +
       step.page +
-      ' arrived after the 10,000-row cut. Its ' +
-      format(PAGE_SIZE) +
-      ' rows were trimmed from the export.'
+      ' arrived after the 10,000-row limit. ' +
+      (view.blocks.some((b) => b.page === step.page)
+        ? 'The first copy of this page is still in the CSV.'
+        : 'All ' + format(PAGE_SIZE) + ' accounts from this page are missing.')
     )
   if (frame.disposition === 'discarded' && !inReplay)
     return (
