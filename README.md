@@ -1,71 +1,106 @@
-# 200ish
+# <img width="187" alt="200ish" src="docs/images/wordmark.svg">
 
-**The CSV has 10,000 rows. Why are 2,000 accounts missing?**
+**Your CSV has 10,000 rows. Why are 2,000 accounts missing?**
 
-[Download the offline playground](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) · [Test your exporter](docs/local.md) · [Connect a coding agent](docs/mcp.md)
+200ish tests what happens to a Solami account export when a page fails mid-scan. Follow the retry in your browser, then run the same failure against your own code and check the IDs in the file it wrote.
 
-200ish reproduces an interrupted Solami account scan and checks the public keys that actually made it into the export. It runs with deterministic synthetic data and needs no RPC credentials.
+[**Download the offline playground**](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip)　·　[Local lab](#run-the-local-lab)　·　[Project test](docs/local.md#install-the-helper-in-another-project)　·　[MCP](docs/mcp.md)
 
-[![200ish shows a rate limit inside HTTP 200 and highlights the two repeated pages in accounts.csv](docs/images/playground.png)](docs/playground.md)
+[![The inspector shows HTTP 200 with RPC error -32005. Two orange blocks mark 2,000 repeated rows in the CSV.](docs/images/playground.png)](docs/playground.md)
 
-A retry can successfully fetch all ten pages and still produce a corrupt CSV. If an exporter keeps the first two pages, restarts from the beginning, and takes the first 10,000 rows, the first 2,000 accounts appear twice. The final 2,000 vanish.
+## Follow one account
 
-```text
-Requests       1  2  3×  ↻  1  2  3  4  5  6  7  8  9 10
-Kept pages                  1  2  1  2  3  4  5  6  7  8
-Clean restart               1  2  3  4  5  6  7  8  9 10
-```
+Extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. No install, keys or internet connection needed.
 
-## Open the playground
+1. **Select the red 03.** The server replied HTTP 200. The JSON inside says `Rate limited`. The SDK stops after 2,000 accounts.
+2. **Find first repeat.** The sample exporter restarts at page one and keeps its old rows. The very same public key appears in rows **1** and **2,001**.
+3. **Compare exports.** The file has a 10,000-row cap. The repeated rows pushed pages nine and ten out of the file.
+4. **Discard partial rows.** The same 13 requests now produce 10,000 distinct IDs.
 
-[Download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html` in your browser. Two recorded traces from the local Solami SDK example are included.
+[![Two copies of a public key link to requests 01 and 04](docs/images/row-match.png)](docs/playground.md#follow-one-duplicate)
 
-For development, run the commands below and open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose [**Compare exports**](docs/playground.md#see-where-each-page-went) to see which pages were cut off and **Discard partial rows** to write all 10,000 IDs once. [Read the walkthrough](docs/playground.md) or [check a local CSV](docs/playground.md#check-your-own-export) to find missing accounts by page and repeated keys by row.
+Try **By page** to see gaps, or pause **Replay** and step through the second attempt. The kit also includes two traces recorded with the real SDK. [Walk through a trace comparison →](docs/playground.md#compare-a-fix)
+
+## Run the local lab
+
+Use Node.js 22.13 or newer.
 
 ```sh
 git clone https://github.com/hicksonhaziel/200ish.git
 cd 200ish
 npm ci
-npm run dev
+npm start
 ```
 
-## Run the local lab
+Open the address printed in the terminal. Choose **Run example**, **Try a clean restart**, then **Compare runs**. Node runs Solami SDK 0.1.56 against a temporary loopback RPC. **Inspect CSV** opens the exact file produced by the example. Ctrl+C closes the lab.
 
-With Node.js 22.13 or newer, run `npm start` in the checkout and open the printed address. Choose **Run example** to exercise the real Solami SDK, then **Try a clean restart** to compare both files. Select **My project** to watch your own test run in another terminal. [See the local lab guide](docs/local.md#run-the-local-lab).
+[![Local lab with test settings, the export verdict and requests arranged by page](docs/images/lab.png)](docs/local.md#run-the-local-lab)
 
-## Run the SDK demo
+| Recovery after a fault on page 7 | Requests | CSV rows | Distinct IDs | Missing |
+| --- | ---: | ---: | ---: | ---: |
+| Keep partial rows and cap the file | 17 | 10,000 | 6,000 | 4,000 |
+| Clear partial rows and restart | 17 | 10,000 | 10,000 | 0 |
+| Retry the failed cursor with a plain HTTP client | 11 | 10,000 | 10,000 | 0 |
 
-Use Node.js 22.13 or newer.
+Use **My project** to [compare the two passing strategies](docs/local.md#watch-your-own-test) or attach a test from another terminal.
+
+## Test your exporter
+
+Copy the [SDK regression test](examples/export/export.test.mjs) or the [plain HTTP version](examples/rpc/export.test.mjs). Point your test client at the temporary URL, write the actual file and submit the keys read back from it.
+
+```ts
+import { readFile } from 'node:fs/promises'
+import { openCase, parseAccountCsv } from '200ish'
+
+const run = await openCase({ page: 3, fault: 'once' })
+try {
+  // Replace this call with your project's writer.
+  await writeMyExport({ rpcUrl: run.rpcUrl, token: 'local-only' })
+  const csv = await readFile('accounts.csv', 'utf8')
+  await run.assertOutput(parseAccountCsv(csv, 'pubkey'))
+} finally {
+  await run.close()
+}
+```
+
+A passing run must reach the configured fault, reach the last page and export every expected ID exactly once. No submitted output means **unverified**, even if the server sent every page. [Install the local helper and adapt a test →](docs/local.md#install-the-helper-in-another-project)
+
+## Terminal and coding agents
+
+After `npm run build`, use the CLI directly or register the local stdio server in an MCP client.
 
 ```sh
-npm run demo
-npm test
+node dist/cli.js demo
+node dist/cli.js demo --case discard --assert --json
+node dist/cli.js check accounts.csv --column pubkey
 ```
 
-The demo compares two real SDK runs against local fixtures. To save the failed run, use `node dist/cli.js demo --case restart-cap --trace broken.trace.json`. The [CLI guide](docs/local.md#command-line) covers a separate exporter process, CSV verification and exit codes.
-
-To check a CSV your exporter wrote against the fixture, run `node dist/cli.js check accounts.csv`. Use `--column address` if your keys live in a different column. [See the supported file formats](docs/local.md#check-a-csv-without-an-active-run).
-
-The core tests cover transient and persistent failures, reordered IDs, same-length substitutions, and invalid traces. A run with no submitted output stays **unverified**, even if the server returned the last page.
-
-[Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit returned as an error inside HTTP 200. The retry policies here are examples of application behavior. This independent project simulates the [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2) locally.
-
-## Try your own exporter
-
-You can [install the test helper](docs/local.md#install-the-helper-in-another-project) without the Solami SDK. The [local fixture](docs/local.md) accepts real HTTP requests from the Solami SDK. Start with the [example regression test](examples/export/export.test.mjs), then replace its CSV writer and parser with yours.
-
-```sh
-node --test examples/export/export.test.mjs
-# Intentional failure. The count is right but the IDs are wrong.
-ISH_DEMO_BUG=1 node --test examples/export/export.test.mjs
-```
-
-## For coding agents
-
-[Connect via MCP](docs/mcp.md) and ask the agent to reproduce the problem, inspect the export and compare a fresh run after the fix.
+[CLI options and exit codes](docs/local.md#command-line) · [Check CSV in the browser](docs/playground.md#check-your-own-export)
 
 ```sh
 codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp
 ```
 
-Try `run_example` first. Clients that support [prompts and resources](docs/mcp.md#prompts-and-resources) can request `audit_export` and open the resulting trace in the playground. To test your project, use `start_run`, run the [attached test](examples/export/export.test.mjs) in the host, then call `inspect_run` and `compare_runs`. Call `close_run` when you're done.
+> Call run_example for page 3. Explain why the two files have the same length. Show the first repeated row and the count of missing IDs.
+
+For a project audit, choose [`audit_export`](docs/mcp.md#prompts-and-resources) or **Copy agent task** in the playground. The host runs your test. The server provides the fixture, checks the output and exposes a portable trace.
+
+## What runs where
+
+[Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit inside HTTP 200. The broken retry belongs to the example application. 200ish is an independent project using a fixed set of synthetic accounts and one [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2). It never forwards traffic to a chain. Live account files will not match this fixture.
+
+The playground simulates the scan in memory. The lab and CLI use real loopback HTTP. Reports omit credentials, endpoint URLs and public keys. Keep the temporary URL for a running project test private. [Architecture and trust boundaries →](docs/architecture.md)
+
+## Development
+
+```sh
+npm run dev                 # Browser simulation with hot reload
+npm test                    # Node, SDK, CLI, MCP and example tests
+npx playwright install chromium
+npm run check               # Formatting, types, build, Node and browser tests
+npm run test:package        # Install and test the tarball in a temporary project
+npm run kit                 # Rebuild the offline ZIP and both SDK traces
+npm run screenshots         # Capture the built UI for these guides
+```
+
+The SDK can emit a Node `punycode` deprecation warning on stderr. See the [dependency notes](docs/local.md#dependency-notes) for the pinned version and scoped override.
