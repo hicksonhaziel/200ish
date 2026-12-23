@@ -4,6 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 import { FIXTURE, METHOD, TOTAL, scenarioSchema, type Scenario } from '../core/fixture.js'
 import { assess, compare, outputSchema, traceSchema } from '../core/report.js'
+import { registerContext } from './context.js'
 import { captureExample } from '../node/example.js'
 import { IDLE_MS, openCase, type LocalRun } from '../node/server.js'
 
@@ -47,6 +48,7 @@ async function reference(config: Scenario) {
 export async function startMcp() {
   const server = new McpServer({ name: '200ish', version: '0.1.0' })
   const runs = new Map<string, LocalRun>()
+  registerContext(server, runs)
   let pending = 0
   let closing = false
   const stale = 'Unknown or expired run. Start a new run in this MCP session.'
@@ -78,7 +80,7 @@ export async function startMcp() {
         const id = randomUUID()
         const run = await openCase(config, {
           onExpire: () => {
-            runs.delete(id)
+            if (runs.delete(id) && !closing) server.sendResourceListChanged()
           },
         })
         if (closing) {
@@ -86,6 +88,7 @@ export async function startMcp() {
           return fail('Session ended')
         }
         runs.set(id, run)
+        server.sendResourceListChanged()
         return result({
           runId: id,
           rpcUrl: run.rpcUrl,
@@ -161,7 +164,7 @@ export async function startMcp() {
     },
     async ({ runId }) => {
       const run = runs.get(runId)
-      runs.delete(runId)
+      if (runs.delete(runId)) server.sendResourceListChanged()
       await run?.close()
       return result({ closed: !!run })
     },

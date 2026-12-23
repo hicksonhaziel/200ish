@@ -53,9 +53,21 @@ Replace the sample writer and parser as shown in the [local guide](local.md). Th
 
 Pages can be 2, 3 or 7. Faults can be `once`, `always` or `none`. The default is a single rejection at page 3. The server permits eight concurrent runs or demonstrations. Stored runs expire after ten minutes without fixture activity and on process shutdown. Inspect and compare within one MCP session.
 
+## Prompts and resources
+
+Clients that support [MCP prompts and resources](https://modelcontextprotocol.io/docs/learn/server-concepts) can discover the testing recipe and read evidence without starting another tool.
+
+| Item | How to use it |
+| --- | --- |
+| Prompt `audit_export` | Request a project audit with an optional page argument of `"2"`, `"3"` or `"7"`. It defaults to 3. The browser’s **Copy agent task** supplies the same instructions. |
+| Resource `ish://fixture/solami-accounts-v1` | Read the exact RPC method, parameters, cursor rules, dummy token, limits and output requirements. |
+| Template `ish://runs/{runId}/trace.json` | Read a snapshot of a run in this session. It contains the same JSON as the `record` field of `inspect_run`. |
+
+To bring a result into the playground, save the trace resource’s **text** as `before.trace.json` before closing the run. Save a second file after testing the fix. Open **Import trace** and **Compare traces**. Clients with only tool support can save just the `record` field of `inspect_run`. Keep the `start_run` response private.
+
 ### What is shared
 
-The start response includes the private endpoint needed to connect a test. The other results use aggregate counts and row numbers. The tools cannot accept shell commands, file paths, destination URLs or a claimed verdict. The local verifier calculates counts from submitted IDs. An honest test must supply the real output. Imported traces and submitted IDs are evidence, not authenticated attestations.
+The start response includes the private endpoint needed to connect a test. The other results use aggregate counts and row numbers. The tools cannot accept shell commands, file paths, destination URLs or a claimed verdict. The local verifier calculates counts from submitted IDs. An honest test must supply the real output. The tool cannot authenticate imported traces or verify which file a test parsed.
 
 ### Troubleshooting
 
@@ -68,4 +80,6 @@ The [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) can al
 
 ```sh
 npx @modelcontextprotocol/inspector --cli node dist/cli.js mcp --method tools/list
+npx @modelcontextprotocol/inspector --cli node dist/cli.js mcp --method prompts/get --prompt-name audit_export --prompt-args page=7
+npx @modelcontextprotocol/inspector --cli node dist/cli.js mcp --method resources/read --uri ish://fixture/solami-accounts-v1
 ```

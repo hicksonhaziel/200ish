@@ -162,10 +162,4 @@ export async function readTrace(file: File): Promise<Trace> {
   }
 }
 
-export function agentTask(page: Page) {
-  return (
-    'Use the 200ish MCP server to test our actual Solami getProgramAccountsV2 exporter. Start a run with page ' +
-    page +
-    ' and fault "once". Use the returned loopback URL only, with the dummy token local-only. Run the project test against this fixture, submit the public keys parsed from the finished export via attachCase(url).assertOutput(ids), and inspect the result. If IDs repeat or are missing, fix the exporter and keep a regression test. Start the same scenario again and compare both runs. Report the first repeated data rows and before/after counts. If no output was submitted, say unverified. Never print the URL or use real credentials. Close both runs.'
-  )
-}
+export { agentTask } from '../core/agent'

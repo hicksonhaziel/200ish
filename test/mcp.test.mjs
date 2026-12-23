@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+import { traceSchema, PROGRAM } from '200ish'
+import { agentTask } from '../dist/core/agent.js'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -70,6 +72,10 @@ test('an MCP session can hand endpoints to project tests and compare the finishe
   assert.deepEqual(diff.before.output.firstRepeat, { original: 1, repeat: 2001 })
   assert.equal(diff.after.verdict, 'passed')
   assert.equal(diff.after.output.unique, 10000)
+  const trace = await client.readResource({ uri: 'ish://runs/' + b.runId + '/trace.json' })
+  const recorded = traceSchema.parse(JSON.parse(trace.contents[0].text))
+  assert.deepEqual(recorded, (await ok('inspect_run', { runId: b.runId })).record)
+  assert.doesNotMatch(trace.contents[0].text, /127\.0\.0\.1|local-only|api_key/)
   assert.doesNotMatch(JSON.stringify(diff), /127\.0\.0\.1|api_key/)
   assert.deepEqual(await ok('close_run', { runId: a.runId }), { closed: true })
   assert.deepEqual(await ok('close_run', { runId: a.runId }), { closed: false })
@@ -98,4 +104,38 @@ test('the sample is labeled and the MCP server bounds input, comparisons and run
   assert.equal(more.filter((r) => r.isError).length, 2)
   await ok('close_run', { runId: b.runId })
   assert.ok((await ok('start_run')).runId)
+})
+
+test('prompts and read-only resources describe the same fixture and expire with the run', async (t) => {
+  const { client, ok } = await session(t)
+  const prompts = await client.listPrompts()
+  assert.deepEqual(
+    prompts.prompts.map((p) => p.name),
+    ['audit_export'],
+  )
+  const prompt = (args = {}) => client.getPrompt({ name: 'audit_export', arguments: args })
+  assert.equal((await prompt()).messages[0].content.text, agentTask(3))
+  assert.equal((await prompt({ page: '7' })).messages[0].content.text, agentTask(7))
+  await assert.rejects(prompt({ page: '9' }))
+  const uri = 'ish://fixture/solami-accounts-v1'
+  const list = async () => (await client.listResources()).resources.map((r) => r.uri)
+  assert.deepEqual(await list(), [uri])
+  const fixture = JSON.parse((await client.readResource({ uri })).contents[0].text)
+  assert.equal(fixture.method, 'getProgramAccountsV2')
+  assert.equal(fixture.params[0], PROGRAM)
+  assert.equal(fixture.verification.expectedUnique, 10000)
+  assert.equal(fixture.faults.code, -32005)
+  const templates = await client.listResourceTemplates()
+  assert.equal(templates.resourceTemplates[0].uriTemplate, 'ish://runs/{runId}/trace.json')
+  const a = await ok('start_run', { page: 2 })
+  const traceUri = 'ish://runs/' + a.runId + '/trace.json'
+  assert.deepEqual(await list(), [uri, traceUri])
+  const read = () => client.readResource({ uri: traceUri })
+  const parsed = traceSchema.parse(JSON.parse((await read()).contents[0].text))
+  assert.equal(parsed.scenario.page, 2)
+  assert.equal(parsed.output, null)
+  await assert.rejects(client.readResource({ uri: 'file:///private.csv' }))
+  await ok('close_run', { runId: a.runId })
+  await assert.rejects(read())
+  assert.deepEqual(await list(), [uri])
 })
