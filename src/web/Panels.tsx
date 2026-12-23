@@ -1,20 +1,12 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { ArrowUpRight, Columns2, Check, FileJson, Upload, ArrowRight, Terminal } from 'lucide-react'
+import { ArrowUpRight, Columns2, FileJson, Upload, ArrowRight, Terminal } from 'lucide-react'
+import { Requests } from './Requests'
 import { Comparison } from './Comparison'
 import { assess, compare, type Trace } from '../core/report'
 import { METHOD } from '../core/fixture'
 import { CopyButton, Modal, Snippet, type Panel } from './components'
 import { Counts } from './ExportFile'
-import {
-  agentTask,
-  format,
-  GUIDE,
-  pad,
-  readTrace,
-  REPO,
-  scenarioLabel,
-  type Settings,
-} from './model'
+import { agentTask, format, GUIDE, readTrace, REPO, scenarioLabel, type Settings } from './model'
 
 function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; before?: Trace }) {
   const input = useRef<HTMLInputElement>(null)
@@ -99,14 +91,7 @@ function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; befor
 
 export function Recorded({ record, onBack }: { record: Trace; onBack: () => void }) {
   const { verdict, reasons, terminalSeen, faultReached } = assess(record)
-  const [index, setIndex] = useState(
-    Math.max(
-      0,
-      record.steps.findIndex((s) => s.code),
-    ),
-  )
   const [comparison, setComparison] = useState<Trace | 'open' | null>(null)
-  const selected = record.steps[index]
   const out = record.output
   return (
     <main className="wrap content recorded">
@@ -194,26 +179,7 @@ export function Recorded({ record, onBack }: { record: Trace; onBack: () => void
             {faultReached ? 'Rate limit reached' : 'No rate limit observed'} ·{' '}
             {terminalSeen ? 'Terminal page received' : 'Scan unfinished'}
           </p>
-          <div className="request-rail">
-            {record.steps.map((s, i) => (
-              <button
-                key={i}
-                className={'request' + (s.code ? ' error' : '') + (index === i ? ' selected' : '')}
-                aria-pressed={i === index}
-                onClick={() => setIndex(i)}
-                aria-label={(s.code ? '× ' : '') + pad(s.page) + ' · Request ' + (i + 1)}
-              >
-                {s.code ? '×' : <Check />}
-                {pad(s.page)}
-              </button>
-            ))}
-          </div>
-          {selected && (
-            <p className="mono" role="status">
-              Request {index + 1} · Page {selected.page} · Visit {selected.visit} ·{' '}
-              {selected.code ? 'RPC ' + selected.code + ' rate limited' : '1,000 accounts'}
-            </p>
-          )}
+          <Requests steps={record.steps} />
         </div>
       </section>
     </main>
@@ -246,9 +212,13 @@ export function Panels({ panel, onClose, settings, onLoad, showRepeat }: Props) 
             Run the real Solami SDK against a temporary local server. Use Node.js 22.13 or newer. No
             keys or wallet required.
           </p>
-          <h3>01 &nbsp; Build the checkout</h3>
-          <Snippet text={'git clone ' + REPO + '.git\ncd 200ish\nnpm ci\nnpm run build:cli'} />
-          <h3>02 &nbsp; Reproduce page {settings.page}</h3>
+          <h3>01 &nbsp; Open the local lab</h3>
+          <Snippet text={'git clone ' + REPO + '.git\ncd 200ish\nnpm ci\nnpm start'} />
+          <p>
+            Open the printed address. Choose SDK example to compare retries, or My project to watch
+            your own exporter. Keep that terminal open.
+          </p>
+          <h3>02 &nbsp; Or use the CLI for page {settings.page}</h3>
           <Snippet text={'node dist/cli.js demo --page ' + settings.page} />
           <h3>03 &nbsp; Point your exporter at a fresh run</h3>
           <Snippet

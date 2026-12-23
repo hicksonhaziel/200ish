@@ -29,6 +29,10 @@ npm ci
 npm run dev
 ```
 
+## Run the local lab
+
+With Node.js 22.13 or newer, run `npm start` in the checkout and open the printed address. Choose **Run example** to exercise the real Solami SDK, then **Try a clean restart** to compare both files. Select **My project** to watch your own test run in another terminal. [See the local lab guide](docs/local.md#run-the-local-lab).
+
 ## Run the SDK demo
 
 Use Node.js 22.13 or newer.

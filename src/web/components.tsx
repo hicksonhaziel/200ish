@@ -26,13 +26,15 @@ export function Header({
   open,
   reset,
   check,
+  lab,
   mode,
   back,
 }: {
   open: (v: Panel) => void
   reset: () => void
   check: () => void
-  mode: 'playground' | 'record' | 'file'
+  mode: 'playground' | 'record' | 'file' | 'lab'
+  lab: (() => void) | null
   back: () => void
 }) {
   return (
@@ -58,9 +60,13 @@ export function Header({
             <FileCheck2 />
             Check CSV
           </button>
-          <button className="nav-item" onClick={() => open('local')}>
+          <button
+            className={'nav-item' + (mode === 'lab' ? ' active' : '')}
+            aria-current={mode === 'lab' ? 'page' : undefined}
+            onClick={lab ?? (() => open('local'))}
+          >
             <Terminal />
-            Local CLI
+            {lab ? 'Local lab' : 'Local CLI'}
           </button>
           <button className="nav-item" onClick={() => open('mcp')}>
             <Cable />

@@ -2,6 +2,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { unzipSync } from 'fflate'
 import { preview } from 'vite'
+import { openLab } from '../dist/node/lab.js'
 
 const dir = 'docs/images'
 await mkdir(dir, { recursive: true })
@@ -53,6 +54,15 @@ try {
   }
   await page.getByRole('button', { name: 'Swap order' }).waitFor()
   await capture('comparison', 'dialog')
+  const lab = await openLab()
+  try {
+    await page.goto(lab.url)
+    await click('Run example')
+    await page.getByText('Failed', { exact: true }).waitFor()
+    await capture('lab')
+  } finally {
+    await lab.close()
+  }
 } finally {
   await browser?.close()
   await server.close()

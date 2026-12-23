@@ -2,6 +2,23 @@
 
 The fixture implements one read, [Solami getProgramAccountsV2](https://solami.dev/docs/rpc#getprogramaccountsv2). It listens on an ephemeral IPv4 loopback port. The URL includes a random run path. Keep that URL local, and use a fresh run for every assertion.
 
+## Run the local lab
+
+Use Node.js 22.13 or later. From a fresh checkout run `npm ci` and `npm start`. Open the loopback address printed in the terminal. If you have already run `npm run build`, start the same lab with `node dist/cli.js lab`.
+
+![Local lab showing 13 SDK requests and the two duplicate pages in a capped export](images/lab.png)
+
+1. Choose **Run example**. This starts a real Solami SDK client in Node against the local fixture. The first request for page 3 receives a rate limit. The client restarts, keeping the partial results.
+2. In **Request history**, the columns are page numbers and each button is a request number. Select request 04 to see the second visit to page 1. **Inspect CSV** opens the exact SDK file in [Check CSV](playground.md#check-your-own-export).
+3. Return to **Local lab**, choose **Try a clean restart** and **Compare runs**. The two exports used the same requests. The second contains the missing 2,000 IDs.
+4. Try **Rate limit every visit** to hit the retry limit. No finished file means **Unverified**. Use **No fault (control)** to check the normal case.
+
+### Watch your own test
+
+Select **My project** and **Start local fixture**. In a separate terminal on the same computer, use **Copy test command** to run the included test from the checkout. To run your own test, use **Copy ISH_RPC_URL** to prefix your command in a POSIX shell. Your test must read this environment variable, use the dummy token and [submit the output](#plug-in-your-code). You can also [submit an existing CSV](#two-terminals) after the exporter has run against this fixture.
+
+The lab never executes a project command. The private URL is included in the copied command, so keep it out of shared logs, screenshots and source control. The lab stores just the latest two run summaries and the latest built-in CSV in memory. Save a trace to keep a record. A project file stays with your process. Close the server with Ctrl+C. Closing the browser tab alone leaves the terminal running.
+
 ## Start with a passing regression test
 
 From the checkout, after `npm ci` and `npm run build`, run this pair.
@@ -66,6 +83,7 @@ Build once with `npm run build`. The commands below use the resulting local CLI.
 
 | Task | Command |
 | --- | --- |
+| Start the browser lab | `node dist/cli.js lab` |
 | Compare two SDK runs | `node dist/cli.js demo` |
 | Keep the corrupt file and its trace | `node dist/cli.js demo --case restart-cap --trace bad.trace.json --csv bad.csv` |
 | Run a clean restart in CI | `node dist/cli.js demo --case discard --assert --json` |

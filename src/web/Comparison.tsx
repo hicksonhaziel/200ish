@@ -26,7 +26,7 @@ function Verdict({ result }: { result: Result }) {
   return <span className={'badge ' + color}>{result.verdict}</span>
 }
 
-const labels = [
+const metrics = [
   'Requests',
   'Total rows',
   'Unique IDs',
@@ -35,10 +35,20 @@ const labels = [
   'Unexpected IDs',
 ]
 
-export function Comparison({ first, second }: { first: Trace; second: Trace }) {
+export function Comparison({
+  first,
+  second,
+  labels,
+}: {
+  first: Trace
+  second: Trace
+  labels?: [string, string]
+}) {
   const [flipped, setFlipped] = useState(false)
   const [left, right] = flipped ? [second, first] : [first, second]
   const { before, after, sameRequests, scenario } = compare(left, right)
+  const sources = labels ?? [source(first), source(second)]
+  const [leftLabel, rightLabel] = flipped ? [sources[1], sources[0]] : sources
   const a = evidence(before)
   const b = evidence(after)
   const history = sameRequests ? 'Same request history' : 'Request histories differ'
@@ -47,10 +57,10 @@ export function Comparison({ first, second }: { first: Trace; second: Trace }) {
     '**200ish · Recorded export comparison**',
     heading,
     '',
-    '| Check | Before (' + source(left) + ') | After (' + source(right) + ') |',
+    '| Check | Before (' + leftLabel + ') | After (' + rightLabel + ') |',
     '| --- | ---: | ---: |',
     '| Verdict | ' + before.verdict + ' | ' + after.verdict + ' |',
-    ...labels.map((label, i) => '| ' + label + ' | ' + a[i] + ' | ' + b[i] + ' |'),
+    ...metrics.map((label, i) => '| ' + label + ' | ' + a[i] + ' | ' + b[i] + ' |'),
   ].join('\n')
   return (
     <>
@@ -60,10 +70,10 @@ export function Comparison({ first, second }: { first: Trace; second: Trace }) {
           <tr>
             <th scope="col">Export</th>
             <th scope="col">
-              Before<small>{source(left)}</small>
+              Before<small>{leftLabel}</small>
             </th>
             <th scope="col">
-              After<small>{source(right)}</small>
+              After<small>{rightLabel}</small>
             </th>
           </tr>
         </thead>
@@ -77,7 +87,7 @@ export function Comparison({ first, second }: { first: Trace; second: Trace }) {
               <Verdict result={after} />
             </td>
           </tr>
-          {labels.map((label, i) => (
+          {metrics.map((label, i) => (
             <tr key={label} className={a[i] !== b[i] ? 'different' : ''}>
               <th scope="row">{label}</th>
               <td>{a[i]}</td>

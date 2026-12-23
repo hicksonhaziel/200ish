@@ -392,10 +392,24 @@ function Findings({ analysis, example }: { analysis: CsvAnalysis; example: boole
   )
 }
 
-export function CheckCsv({ sample, goLocal }: { sample: string[]; goLocal: () => void }) {
+export function CheckCsv({
+  sample,
+  goLocal,
+  sdkFile,
+  connected,
+}: {
+  sample: string[]
+  goLocal: () => void
+  sdkFile: string | null
+  connected: boolean
+}) {
   const input = useRef<HTMLInputElement>(null)
-  const [doc, setDoc] = useState<Document | null>(null)
-  const [column, setColumn] = useState('')
+  const [doc, setDoc] = useState<Document | null>(() =>
+    sdkFile
+      ? { id: 0, name: 'SDK export.csv', text: sdkFile, columns: ['pubkey'], example: true }
+      : null,
+  )
+  const [column, setColumn] = useState(sdkFile ? 'pubkey' : '')
   const [problem, setProblem] = useState('')
   const [over, setOver] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -545,7 +559,7 @@ export function CheckCsv({ sample, goLocal }: { sample: string[]; goLocal: () =>
       <footer className="flex justify-between gap-3">
         <span>File checks cover IDs only. Use a local test to verify recovery.</span>
         <button className="quiet" onClick={goLocal}>
-          Local CLI
+          {connected ? 'Back to local lab' : 'Local CLI'}
           <ArrowRight />
         </button>
       </footer>

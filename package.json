@@ -18,12 +18,13 @@
     "format:check": "prettier --check src scripts test examples e2e *.ts index.html",
     "demo": "npm run build:cli --silent && node dist/cli.js demo",
     "dev": "vite",
+    "start": "npm run build --silent && node dist/cli.js lab",
     "build:cli": "tsc -p tsconfig.json",
     "build:web": "tsc -p tsconfig.web.json && vite build && node scripts/standalone.mjs",
     "preview": "vite preview",
     "test:web": "npm run build && playwright test",
     "kit": "npm run build && node scripts/kit.mjs",
-    "screenshots": "npm run build:web && node scripts/screenshots.mjs"
+    "screenshots": "npm run build && node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -70,6 +71,7 @@
   },
   "files": [
     "dist",
+    "web-dist/200ish.html",
     "examples/export",
     "docs/local.md",
     "docs/mcp.md"

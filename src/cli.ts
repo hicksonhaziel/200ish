@@ -12,6 +12,7 @@ import type { ExportPolicy } from './node/exporter.js'
 
 const HELP = `200ish  /  Test an account export under a Solami rate limit.
 
+  200ish lab       Open a local browser workspace for the SDK or your test
   200ish demo      Compare the broken and fixed SDK examples
   200ish serve     Start a single local run for your own exporter
   200ish check <export.csv>    Check IDs offline without a running fixture
@@ -117,11 +118,41 @@ async function verify(path: string, column?: string) {
   return run.submitOutput(ids)
 }
 
+async function lab(json: boolean) {
+  const { openLab } = await import('./node/lab.js')
+  const session = await openLab()
+  if (json) console.log(JSON.stringify({ event: 'ready', url: session.url }))
+  else
+    console.log(
+      '200ish  /  Local lab\n\nOpen ' +
+        session.url +
+        '/ in your browser.\nPress Ctrl+C to close the lab and any active fixture.\n',
+    )
+  await new Promise<void>((resolve) => {
+    const stop = () => {
+      process.off('SIGINT', stop)
+      process.off('SIGTERM', stop)
+      resolve()
+    }
+    process.once('SIGINT', stop)
+    process.once('SIGTERM', stop)
+  })
+  await session.close()
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   if (!command || ['--help', '-h', 'help'].includes(command)) {
     console.log(HELP)
     return
+  }
+  if (command === 'lab') {
+    const { values } = parseArgs({
+      args,
+      options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
+    })
+    if (values.help) return console.log(HELP)
+    return lab(!!values.json)
   }
   if (command === 'mcp' && args.length === 0) {
     const { startMcp } = await import('./mcp/server.js')

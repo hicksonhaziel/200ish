@@ -15,6 +15,8 @@ import {
 import { failurePages, METHOD, PAGE_SIZE } from '../core/fixture'
 import type { Trace } from '../core/report'
 import { Header, CopyButton, type Panel } from './components'
+import { Lab } from './Lab'
+import { hasLab } from './labClient'
 import { CheckCsv } from './CheckCsv'
 import { Timeline } from './Timeline'
 import { Inspector } from './Inspector'
@@ -45,7 +47,10 @@ export function App() {
   const view = useMemo(() => createView(settings), [settings])
   const [selection, setSelection] = useState<Selection>(() => failedRequest(page))
   const [panel, setPanel] = useState<Panel>(null)
-  const [checking, setChecking] = useState(false)
+  const [mode, setMode] = useState<'playground' | 'lab' | 'file'>(() =>
+    hasLab && (!location.hash || location.hash === '#lab') ? 'lab' : 'playground',
+  )
+  const [sdkFile, setSdkFile] = useState<string | null>(null)
   const [record, setRecord] = useState<Trace | null>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
@@ -69,8 +74,24 @@ export function App() {
             ]
           : []
 
+  function goLab() {
+    setRecord(null)
+    setMode('lab')
+    setSdkFile(null)
+    finish()
+    history.replaceState(null, '', '#lab')
+    window.scrollTo(0, 0)
+  }
+  function checkFile(csv: string | null) {
+    setMode('file')
+    setRecord(null)
+    setSdkFile(csv)
+    finish()
+    window.scrollTo(0, 0)
+  }
   function choose(next: Settings, first = false) {
-    setChecking(false)
+    setMode('playground')
+    setSdkFile(null)
     setRecord(null)
     setPaused(false)
     setCursor(null)
@@ -92,7 +113,7 @@ export function App() {
   }
 
   useEffect(() => {
-    const onHashChange = () => choose(readLink())
+    const onHashChange = () => (hasLab && location.hash === '#lab' ? goLab() : choose(readLink()))
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
@@ -157,17 +178,23 @@ export function App() {
         open={open}
         reset={() => choose(initial)}
         back={() => choose(settings)}
-        mode={checking ? 'file' : record ? 'record' : 'playground'}
+        mode={record ? 'record' : mode}
+        lab={hasLab ? goLab : null}
         check={() => {
-          setChecking(true)
-          setRecord(null)
-          finish()
+          if (mode !== 'file' || record) checkFile(null)
         }}
       />
-      {checking ? (
-        <CheckCsv sample={view.ids} goLocal={() => open('local')} />
-      ) : record ? (
+      {record ? (
         <Recorded key={revision} record={record} onBack={() => choose(settings)} />
+      ) : mode === 'file' ? (
+        <CheckCsv
+          sample={view.ids}
+          goLocal={hasLab ? goLab : () => open('local')}
+          sdkFile={sdkFile}
+          connected={hasLab}
+        />
+      ) : mode === 'lab' ? (
+        <Lab inspect={checkFile} />
       ) : (
         <main className="wrap content">
           <div className="intro flex items-center justify-between gap-4">
@@ -232,13 +259,16 @@ export function App() {
               <CopyButton
                 className="btn secondary share"
                 text={
-                  location.protocol === 'file:'
+                  location.protocol === 'file:' || hasLab
                     ? '200ish · Open 200ish.html and append this fragment to the address bar\n' +
-                      shareLink(settings)
+                      '#' +
+                      shareLink(settings).split('#')[1]
                     : shareLink(settings)
                 }
                 label={
-                  location.protocol === 'file:' ? 'Share offline scenario' : 'Share scenario link'
+                  location.protocol === 'file:' || hasLab
+                    ? 'Share offline scenario'
+                    : 'Share scenario link'
                 }
                 success="Copied"
               >
@@ -336,7 +366,7 @@ export function App() {
         onClose={() => setPanel(null)}
         settings={settings}
         onLoad={(trace) => {
-          setChecking(false)
+          setSdkFile(null)
           setRecord(trace)
           setRevision((i) => i + 1)
           window.scrollTo(0, 0)
