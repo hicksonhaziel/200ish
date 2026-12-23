@@ -52,6 +52,10 @@ test('CLI emits a portable trace that contains counts rather than raw IDs or end
   assert.equal(lines[1], lines[2001])
   assert.equal(content.includes(lines[1]), false)
   assert.doesNotMatch(content, /127\.0\.0\.1|api_key/)
+  const offline = await cli(['check', csv, '--json'])
+  assert.equal(offline.exit, 1, offline.stderr)
+  assert.deepEqual(JSON.parse(offline.stdout).output, parsed.output)
+  assert.equal(offline.stdout.includes(lines[1]), false)
   const check = await cli(['inspect', path, '--assert', '--json'])
   assert.equal(check.exit, 1)
   assert.deepEqual(JSON.parse(check.stdout), JSON.parse(run.stdout))
@@ -73,7 +77,23 @@ test('a second process submits a finished file to serve, and both exit on succes
   const { rpcUrl } = JSON.parse((await lines.next()).value)
   const csv = await exportAccounts(rpcUrl, 'discard')
   await writeFile(path, csv.replaceAll('\n', '\r\n'))
-  const result = await cli(['verify', path, '--json'], { ISH_RPC_URL: rpcUrl })
+  const inspected = await cli(['check', path, '--json'], { ISH_RPC_URL: '' })
+  assert.equal(inspected.exit, 0, inspected.stderr)
+  assert.equal(JSON.parse(inspected.stdout).complete, true)
+  assert.equal('verdict' in JSON.parse(inspected.stdout), false)
+  await writeFile(
+    path,
+    'note,address\r\n' +
+      csv
+        .trim()
+        .split('\n')
+        .slice(1)
+        .map((k) => '"test, run",' + k)
+        .join('\r\n'),
+  )
+  const result = await cli(['verify', path, '--column', 'address', '--json'], {
+    ISH_RPC_URL: rpcUrl,
+  })
   assert.equal(result.exit, 0, result.stderr)
   assert.equal(JSON.parse(result.stdout).verdict, 'passed')
   assert.deepEqual(JSON.parse((await lines.next()).value), JSON.parse(result.stdout))
@@ -90,6 +110,8 @@ test('CLI refuses invalid parameters, bogus traces and ambiguous file writes', a
     ['inspect', file],
     ['demo', '--trace', file],
     ['verify', file],
+    ['check', file],
+    ['demo', '--column', 'address'],
   ]) {
     assert.equal((await cli(args, { ISH_RPC_URL: '' })).exit, 2)
   }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFile, stat, writeFile } from 'node:fs/promises'
+import { analyzeCsv, CSV_LIMIT, parseAccountCsv } from './core/csv.js'
 import { parseArgs } from 'node:util'
 import { assess, compare, traceSchema, type Trace } from './core/report.js'
 import { scenarioSchema, type Scenario } from './core/fixture.js'
@@ -12,11 +13,13 @@ const HELP = `200ish  /  Test an account export under a Solami rate limit.
 
   200ish demo      Compare the broken and fixed SDK examples
   200ish serve     Start a single local run for your own exporter
-  200ish verify <export.csv>   Submit one pubkey column to ISH_RPC_URL
+  200ish check <export.csv>    Check IDs offline without a running fixture
+  200ish verify <export.csv>   Submit a CSV column to ISH_RPC_URL
   200ish inspect <trace.json>  Read a saved trace locally
   200ish compare <before.json> <after.json>   Compare saved traces
   200ish mcp       Launch the local MCP server over stdio
 
+  --column <name>          CSV column for check or verify (default pubkey)
   --page 2|3|7             Inject the fault on this page (default 3)
   --fault once|always|none Rate limit policy (default once)
   --case restart-cap|discard|append|stop   Run just one demo policy
@@ -123,18 +126,12 @@ async function serve(config: Scenario, json: boolean) {
   }
 }
 
-async function verify(path: string) {
+async function verify(path: string, column?: string) {
   const url = process.env.ISH_RPC_URL
   if (!url) throw new Error('Set ISH_RPC_URL to the URL from serve or start_run')
   const run = attachCase(url)
-  const lines = (await smallFile(path, 3 * 1024 * 1024)).replace(/^\uFEFF/, '').split(/\r?\n/)
-  if (lines.at(-1) === '') lines.pop()
-  if (lines.shift() !== 'pubkey' || lines.some((line) => /[",]/.test(line))) {
-    throw new Error(
-      'Expected one plain pubkey column with header. For other CSVs, use attachCase().assertOutput(ids).',
-    )
-  }
-  return run.submitOutput(lines)
+  const ids = parseAccountCsv(await smallFile(path, CSV_LIMIT), column)
+  return run.submitOutput(ids)
 }
 
 async function main() {
@@ -147,7 +144,7 @@ async function main() {
     const { startMcp } = await import('./mcp/server.js')
     return startMcp()
   }
-  if (!['demo', 'serve', 'inspect', 'compare', 'verify'].includes(command))
+  if (!['demo', 'serve', 'inspect', 'compare', 'verify', 'check'].includes(command))
     throw new Error('Unknown command. Run 200ish --help.')
   const { positionals, values: flags } = parseArgs({
     args,
@@ -159,6 +156,7 @@ async function main() {
       trace: { type: 'string' },
       csv: { type: 'string' },
       page: { type: 'string' },
+      column: { type: 'string' },
       fault: { type: 'string' },
       case: { type: 'string' },
     },
@@ -167,12 +165,14 @@ async function main() {
     console.log(HELP)
     return
   }
-  const hasPath = command === 'inspect' || command === 'verify' || command === 'compare'
+  const csvInput = command === 'check' || command === 'verify'
+  const hasPath = csvInput || command === 'inspect' || command === 'compare'
   if (command === 'compare') {
     if (positionals.length !== 2) throw new Error('Specify the before and after trace files')
   } else if (positionals.length !== (hasPath ? 1 : 0))
     throw new Error(hasPath ? 'Specify one input file' : 'Unexpected positional argument')
   if (
+    (!csvInput && flags.column !== undefined) ||
     (hasPath &&
       (flags.page !== undefined || flags.fault !== undefined || flags.trace !== undefined)) ||
     (command !== 'demo' && (flags.case !== undefined || flags.csv !== undefined))
@@ -186,6 +186,41 @@ async function main() {
   if (!parsed.success) throw new Error('Use --page 2, 3 or 7 and --fault once, always or none')
   const config = parsed.data
   const json = !!flags.json
+  if (command === 'check') {
+    const { report } = analyzeCsv(await smallFile(positionals[0]!, CSV_LIMIT), flags.column)
+    const o = report.output
+    if (json) console.log(JSON.stringify(report))
+    else
+      console.log(
+        [
+          '200ish   /   CSV only · No request history',
+          (report.complete ? 'COMPLETE' : 'INCOMPLETE') +
+            '   ' +
+            o.rows +
+            ' rows   ' +
+            o.unique +
+            ' unique   ' +
+            o.missing +
+            ' missing   ' +
+            o.repeated +
+            ' repeated   ' +
+            o.unexpected +
+            ' unexpected',
+          ...report.pages
+            .filter((p) => p.missing || p.repeated)
+            .map(
+              (p) =>
+                'Page ' + p.page + '   ' + p.missing + ' missing   ' + p.repeated + ' repeated',
+            ),
+          ...(o.firstRepeat
+            ? ['Row ' + o.firstRepeat.repeat + ' repeats row ' + o.firstRepeat.original]
+            : []),
+          ...(o.firstUnexpected ? ['First unexpected ID at row ' + o.firstUnexpected] : []),
+        ].join('\n'),
+      )
+    if (!report.complete) process.exitCode = 1
+    return
+  }
   if (command === 'compare') {
     const before = await readTraceFile(positionals[0]!)
     const after = await readTraceFile(positionals[1]!)
@@ -209,7 +244,7 @@ async function main() {
   }
   let record: Trace
   if (command === 'serve') record = await serve(config, json)
-  else if (command === 'verify') record = await verify(positionals[0]!)
+  else if (command === 'verify') record = await verify(positionals[0]!, flags.column)
   else if (command === 'inspect') record = await readTraceFile(positionals[0]!)
   else {
     if (!flags.case) {

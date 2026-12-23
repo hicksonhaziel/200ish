@@ -40,6 +40,8 @@ npm test
 
 The demo compares two real SDK runs against local fixtures. To save the failed run, use `node dist/cli.js demo --case restart-cap --trace broken.trace.json`. The [CLI guide](docs/local.md#command-line) covers a separate exporter process, CSV verification and exit codes.
 
+To check a CSV your exporter wrote against the fixture, run `node dist/cli.js check accounts.csv`. Use `--column address` if your keys live in a different column. [See the supported file formats](docs/local.md#check-a-csv-without-an-active-run).
+
 The core tests cover transient and persistent failures, reordered IDs, same-length substitutions, and invalid traces. A run with no submitted output stays **unverified**, even if the server returned the last page.
 
 [Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit returned as an error inside HTTP 200. The retry policies here are examples of application behavior. This independent project simulates the [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2) locally.

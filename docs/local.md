@@ -70,6 +70,8 @@ Build once with `npm run build`. The commands below use the resulting local CLI.
 | Keep the corrupt file and its trace | `node dist/cli.js demo --case restart-cap --trace bad.trace.json --csv bad.csv` |
 | Run a clean restart in CI | `node dist/cli.js demo --case discard --assert --json` |
 | Exercise the retry limit | `node dist/cli.js demo --case discard --fault always` |
+| Check a standalone file | `node dist/cli.js check bad.csv --json` |
+| Check a named column | `node dist/cli.js check my-export.csv --column address` |
 | Inspect a recorded result offline | `node dist/cli.js inspect bad.trace.json` |
 | Compare two saved runs | `node dist/cli.js compare bad.trace.json fixed.trace.json --assert` |
 | Start an independent run | `node dist/cli.js serve --page 7 --trace test.trace.json` |
@@ -82,6 +84,12 @@ Run both versions against the same fault page and policy. Save each run to a dif
 
 The command validates the structure and compares recorded counts. Traces have no account lists. Check the export at test time with `assertOutput` or `verify` to establish the counts.
 
+### Check a CSV without an active run
+
+The `check` command reads the file locally. It compares IDs with the synthetic **200ish fixture**, so use a file produced against that fixture. The report contains totals, counts for each expected page and the first mismatches. It omits file names, account IDs and all other columns. A complete set exits 0, an incomplete or duplicated set exits 1 and a malformed file exits 2. This check cannot establish what requests were made.
+
+Both `check` and `verify` accept UTF-8, comma-delimited CSV with a header, quoted fields and optional BOM. The default column is `pubkey`. Supply `--column address` or another exact header to check a different column. A blank ID, an ambiguous header or an inconsistent column count is an error. The limits are 3 MiB, 64 columns, 20,000 data rows and 128 characters per ID. Complex exports can use the [test helper](#plug-in-your-code) with a project-specific parser.
+
 ### Two terminals
 
 Start `serve` in the first terminal. Copy the printed URL into a single command in a second terminal on the same machine.
@@ -90,13 +98,13 @@ Start `serve` in the first terminal. Copy the printed URL into a single command 
 ISH_RPC_URL='<printed URL>' node --test examples/export/export.test.mjs
 ```
 
-The example attaches to that run and submits the finished output. The server exits after receiving the IDs. For an application with no helper, point its test client at the printed URL. Then submit its **own** one-column CSV with the following command, using the same URL.
+The example attaches to that run and submits the finished output. The server exits after receiving the IDs. For an application with no helper, point its test client at the printed URL. Then submit its **own** CSV with the following command, using the same URL.
 
 ```sh
 ISH_RPC_URL='<printed URL>' node dist/cli.js verify accounts.csv
 ```
 
-The CLI expects a plain, unquoted column headed `pubkey`. Other formats should use your parser and `attachCase(url).assertOutput(ids)`. Press Ctrl+C to finish a run without an output. It will be marked unverified.
+The CLI submits only the selected column to the temporary endpoint. Press Ctrl+C to finish a run without an output. It will be marked unverified.
 
 ### Automation and privacy
 
