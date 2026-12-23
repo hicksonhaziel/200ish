@@ -52,7 +52,7 @@ The core tests cover transient and persistent failures, reordered IDs, same-leng
 
 ## Try your own exporter
 
-The [local fixture](docs/local.md) accepts real HTTP requests from the Solami SDK. Start with the [example regression test](examples/export/export.test.mjs), then replace its CSV writer and parser with yours.
+You can [install the test helper](docs/local.md#install-the-helper-in-another-project) without the Solami SDK. The [local fixture](docs/local.md) accepts real HTTP requests from the Solami SDK. Start with the [example regression test](examples/export/export.test.mjs), then replace its CSV writer and parser with yours.
 
 ```sh
 node --test examples/export/export.test.mjs

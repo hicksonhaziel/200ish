@@ -30,6 +30,35 @@ ISH_DEMO_BUG=1 node --test examples/export/export.test.mjs
 
 The second command intentionally fails. It restarts the SDK iterator after the first rate limit, keeps the old results and trims the CSV to 10,000 rows. The test reports rows 1 and 2,001 as the first matching pair. Data row numbers start at 1, after the CSV header.
 
+## Install the helper in another project
+
+There is no registry release. From a built checkout run `npm pack`. In your project, install the resulting archive as a development dependency.
+
+```sh
+npm install --save-dev /path/to/200ish/200ish-0.1.0.tgz
+```
+
+The package exposes ES modules and TypeScript declarations. In a test, create an isolated run with `openCase()` or join a run started by the CLI, lab or MCP using `attachCase(process.env.ISH_RPC_URL)`. This example uses the CSV your application actually saved.
+
+```ts
+import { readFile } from 'node:fs/promises'
+import { attachCase, openCase, parseAccountCsv } from '200ish'
+
+const url = process.env.ISH_RPC_URL
+const run = url ? attachCase(url) : await openCase()
+try {
+  await writeMyExport({ rpcUrl: run.rpcUrl, token: 'local-only' })
+  const csv = await readFile('accounts.csv', 'utf8')
+  await run.assertOutput(parseAccountCsv(csv, 'pubkey'))
+} finally {
+  if ('close' in run) await run.close()
+}
+```
+
+Replace `writeMyExport` with your writer. For a complete client you can run immediately, copy the [plain HTTP test](../examples/rpc/export.test.mjs). It uses Node’s built-in fetch, writes and reopens a temporary CSV, and retries just the rejected cursor. On page 7 it makes **11 requests** instead of the 17 made by a full restart. Neither strategy needs a live RPC.
+
+The helper, CSV checker, fixture server and trace commands work without installing the Solami SDK. The SDK example, lab, demo and MCP `run_example` use the optional `solami@0.1.56` peer. The checkout installs it through `npm ci`. If your project uses a different SDK, use the CLI from the checkout and point your project test at the temporary endpoint.
+
 ## Plug in your code
 
 Copy [the regression test](../examples/export/export.test.mjs). Replace the example exporter and parser. Set your client's base URL in the test only. The [reference exporter](../src/node/exporter.ts) configures the real SDK like this.
@@ -132,4 +161,14 @@ With `--json`, a single demo, inspection or verification prints one JSON object 
 
 ### Dependency notes
 
-The lockfile pins Solami 0.1.56. Its web3.js 1.99.0 dependency uses the browser client from `jayson`. This checkout overrides just that dependency to 5.1.0 to remove the older `stream-json` dependency. A [compatibility test](../test/dependency.test.mjs) checks successful replies and errors with a local fetch stub. Revisit this override when upgrading the SDK. npm applies overrides from the project root, so a separate project installing a packed copy should check its own dependency tree.
+The lockfile pins Solami 0.1.56. Its web3.js 1.99.0 dependency uses the browser client from `jayson`. This checkout overrides just that dependency to 5.1.0 to remove the older `stream-json` dependency. A [compatibility test](../test/dependency.test.mjs) checks successful replies and errors with a local fetch stub. Revisit this override when upgrading the SDK. [npm applies overrides from the project root](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides). A separate project that already installs this SDK should audit its own dependency tree. To reproduce the tested setup, merge this entry into that project's root package.json and regenerate its lockfile.
+
+```json
+{
+  "overrides": {
+    "@solana/web3.js@1.99.0": { "jayson": "5.1.0" }
+  }
+}
+```
+
+Run `npm run test:package` in the 200ish checkout to build the archive, install it in a temporary project and exercise both the SDK-free test and the pinned SDK setup.

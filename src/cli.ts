@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import { assess, compare, traceSchema, type Trace } from './core/report.js'
 import { scenarioSchema, type Scenario } from './core/fixture.js'
 import { attachCase } from './node/client.js'
-import { captureExample } from './node/example.js'
+import { captureExample, requireExampleSdk } from './node/example.js'
 import { openCase } from './node/server.js'
 import { summary } from './node/print.js'
 import type { ExportPolicy } from './node/exporter.js'
@@ -119,6 +119,7 @@ async function verify(path: string, column?: string) {
 }
 
 async function lab(json: boolean) {
+  requireExampleSdk()
   const { openLab } = await import('./node/lab.js')
   const session = await openLab()
   if (json) console.log(JSON.stringify({ event: 'ready', url: session.url }))

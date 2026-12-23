@@ -13,7 +13,10 @@
   },
   "scripts": {
     "build": "npm run build:cli && npm run build:web",
-    "test": "npm run build:cli && node --test test/*.test.mjs examples/export/*.test.mjs",
+    "test": "npm run build:cli && npm run test:node",
+    "test:node": "node --test test/*.test.mjs examples/export/*.test.mjs examples/rpc/*.test.mjs",
+    "test:package": "npm run build && node scripts/test-package.mjs",
+    "check": "npm run format:check && npm run build && npm run test:node && playwright test",
     "format": "prettier --write src scripts test examples e2e *.ts index.html",
     "format:check": "prettier --check src scripts test examples e2e *.ts index.html",
     "demo": "npm run build:cli --silent && node dist/cli.js demo",
@@ -30,10 +33,16 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "bs58": "6.0.0",
     "papaparse": "5.7.2",
-    "solami": "0.1.56",
     "zod": "4.6.7"
   },
+  "peerDependencies": {
+    "solami": "0.1.56"
+  },
+  "peerDependenciesMeta": {
+    "solami": { "optional": true }
+  },
   "devDependencies": {
+    "solami": "0.1.56",
     "@axe-core/playwright": "4.14.1",
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/source-serif-4": "5.3.2",
@@ -73,6 +82,7 @@
     "dist",
     "web-dist/200ish.html",
     "examples/export",
+    "examples/rpc",
     "docs/local.md",
     "docs/mcp.md"
   ],
