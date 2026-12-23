@@ -59,3 +59,40 @@ Choose page 2, 3 or 7 and fault `once`, `always` or `none`. The cursor determine
 Each case allows 32 fixture reads, one final submission of up to 20,000 IDs (3 MiB body limit), and ten minutes of inactivity. It rejects browser origins and authorization headers. Close in-process runs in a finally block. Use a second run to retry an assertion. For persistent faults, assert that your exporter stops within its retry budget and does not publish a partial file.
 
 The SDK throws a generic RPC error for this case. The example's one retry after 100 ms and exact message check are limited to the controlled fixture. Use application-specific budgets and backoff when dealing with a real provider.
+
+## Command line
+
+Build once with `npm run build`. The commands below use the resulting local CLI. There is no need to install a global executable.
+
+| Task | Command |
+| --- | --- |
+| Compare two SDK runs | `node dist/cli.js demo` |
+| Keep the corrupt file and its trace | `node dist/cli.js demo --case restart-cap --trace bad.trace.json --csv bad.csv` |
+| Run a clean restart in CI | `node dist/cli.js demo --case discard --assert --json` |
+| Exercise the retry limit | `node dist/cli.js demo --case discard --fault always` |
+| Inspect a recorded result offline | `node dist/cli.js inspect bad.trace.json` |
+| Start an independent run | `node dist/cli.js serve --page 7 --trace test.trace.json` |
+
+`demo` also accepts `--case append` to keep all rows after restarting and `--case stop` to let the SDK stop at the first error. Pick one case to save a trace or a CSV. Files are created exclusively, so an existing path will produce an error. No CSV is written if the scan never completes. An SDK dependency may print a Node punycode deprecation warning on stderr.
+
+### Two terminals
+
+Start `serve` in the first terminal. Copy the printed URL into a single command in a second terminal on the same machine.
+
+```sh
+ISH_RPC_URL='<printed URL>' node --test examples/export/export.test.mjs
+```
+
+The example attaches to that run and submits the finished output. The server exits after receiving the IDs. For an application with no helper, point its test client at the printed URL. Then submit its **own** one-column CSV with the following command, using the same URL.
+
+```sh
+ISH_RPC_URL='<printed URL>' node dist/cli.js verify accounts.csv
+```
+
+The CLI expects a plain, unquoted column headed `pubkey`. Other formats should use your parser and `attachCase(url).assertOutput(ids)`. Press Ctrl+C to finish a run without an output. It will be marked unverified.
+
+### Automation and privacy
+
+With `--json`, a single demo, inspection or verification prints one JSON object on stdout. The comparison prints two summaries. A server prints one ready event containing its **temporary, private** loopback URL, then a second line with its result. Keep that ready event out of shared logs. Use `--trace` for portable records, which contain only scenario metadata, page visits, error codes, output counts and row numbers.
+
+`serve` and `verify` exit 0 for passed, 1 for failed or unverified, and 2 for command errors. `demo` and `inspect` are informational unless `--assert` is supplied. With that flag every selected result must pass. The default comparison intentionally includes a failed example.

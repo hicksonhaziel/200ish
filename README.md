@@ -12,14 +12,19 @@ Kept pages                  1  2  1  2  3  4  5  6  7  8
 Clean restart               1  2  3  4  5  6  7  8  9 10
 ```
 
-## Run the checks
+## Run the SDK demo
 
 Use Node.js 22.13 or newer.
 
 ```sh
+git clone https://github.com/hicksonhaziel/200ish.git
+cd 200ish
 npm ci
+npm run demo
 npm test
 ```
+
+The demo compares two real SDK runs against local fixtures. To save the failed run, use `node dist/cli.js demo --case restart-cap --trace broken.trace.json`. The [CLI guide](docs/local.md#command-line) covers a separate exporter process, CSV verification and exit codes.
 
 The core tests cover transient and persistent failures, reordered IDs, same-length substitutions, and invalid traces. A run with no submitted output stays **unverified**, even if the server returned the last page.
 

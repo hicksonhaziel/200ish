@@ -15,7 +15,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs examples/export/*.test.mjs",
     "format": "prettier --write src test examples",
-    "format:check": "prettier --check src test examples"
+    "format:check": "prettier --check src test examples",
+    "demo": "npm run build --silent && node dist/cli.js demo"
   },
   "dependencies": {
     "bs58": "6.0.0",
@@ -46,5 +47,8 @@
     "dist",
     "examples/export",
     "docs/local.md"
-  ]
+  ],
+  "bin": {
+    "200ish": "./dist/cli.js"
+  }
 }

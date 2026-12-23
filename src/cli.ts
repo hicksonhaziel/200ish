@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+import { readFile, stat, writeFile } from 'node:fs/promises'
+import { parseArgs } from 'node:util'
+import { assess, compare, traceSchema, type Trace } from './core/report.js'
+import { scenarioSchema, type Scenario } from './core/fixture.js'
+import { attachCase } from './node/client.js'
+import { openCase } from './node/server.js'
+import { summary } from './node/print.js'
+import type { ExportPolicy } from './node/exporter.js'
+
+const HELP = `200ish  /  Test an account export under a Solami rate limit.
+
+  200ish demo      Compare the broken and fixed SDK examples
+  200ish serve     Start a single local run for your own exporter
+  200ish verify <export.csv>   Submit one pubkey column to ISH_RPC_URL
+  200ish inspect <trace.json>  Read a saved trace locally
+
+  --page 2|3|7             Inject the fault on this page (default 3)
+  --fault once|always|none Rate limit policy (default once)
+  --case restart-cap|discard|append|stop   Run just one demo policy
+  --trace <file>           Save a new trace from serve or a single demo
+  --csv <file>             Save a new CSV from a single demo
+  --assert                 Exit 1 unless all selected results pass
+  --json                   Print structured results
+
+Examples
+  200ish demo --case restart-cap --trace broken.trace.json
+  200ish demo --case discard --assert
+  200ish serve --page 7`
+
+const policies = new Map<string, ExportPolicy>([
+  ['restart-cap', 'keep'],
+  ['discard', 'discard'],
+  ['append', 'append'],
+  ['stop', 'stop'],
+])
+
+async function save(path: string, content: string) {
+  await writeFile(path, content, { flag: 'wx', mode: 0o600 })
+}
+
+async function smallFile(path: string, max: number) {
+  const info = await stat(path)
+  if (!info.isFile() || info.size > max)
+    throw new Error('Expected a regular file up to ' + max + ' bytes')
+  return readFile(path, 'utf8')
+}
+
+async function demo(config: Scenario, policy: ExportPolicy, csv?: string) {
+  const { exportAccounts, readExport } = await import('./node/exporter.js')
+  const run = await openCase(config)
+  try {
+    let text: string
+    try {
+      text = await exportAccounts(run.rpcUrl, policy)
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.name === 'SolamiError' &&
+        error.message === 'Rate limited'
+      ) {
+        if (csv) console.error('No complete export to write')
+        return run.inspect()
+      }
+      throw error
+    }
+    if (csv) await save(csv, text)
+    return await run.submitOutput(readExport(text))
+  } finally {
+    await run.close()
+  }
+}
+
+async function serve(config: Scenario, json: boolean) {
+  let done!: (record: Trace) => void
+  const result = new Promise<Trace>((resolve) => {
+    done = resolve
+  })
+  const run = await openCase(config, {
+    onUpdate(record) {
+      if (record.output) done(record)
+      else if (!json) {
+        const step = record.steps.at(-1)!
+        console.log(
+          '  Page ' +
+            step.page +
+            '   HTTP 200   ' +
+            (step.code ? 'RPC ' + step.code + ' · Rate limited' : '1,000 accounts'),
+        )
+      }
+    },
+    onExpire() {
+      done(run.inspect())
+    },
+  })
+  const stop = () => done(run.inspect())
+  process.once('SIGINT', stop)
+  process.once('SIGTERM', stop)
+  try {
+    if (json) console.log(JSON.stringify({ event: 'ready', rpcUrl: run.rpcUrl, scenario: config }))
+    else
+      console.log(
+        '200ish   /   Waiting for your local exporter\n\nISH_RPC_URL=' +
+          run.rpcUrl +
+          '\n\nUse the local-only token. Submit the output or press Ctrl+C to finish.\n',
+      )
+    return await result
+  } finally {
+    process.off('SIGINT', stop)
+    process.off('SIGTERM', stop)
+    await run.close()
+  }
+}
+
+async function verify(path: string) {
+  const url = process.env.ISH_RPC_URL
+  if (!url) throw new Error('Set ISH_RPC_URL to the URL from serve or start_run')
+  const run = attachCase(url)
+  const lines = (await smallFile(path, 3 * 1024 * 1024)).replace(/^\uFEFF/, '').split(/\r?\n/)
+  if (lines.at(-1) === '') lines.pop()
+  if (lines.shift() !== 'pubkey' || lines.some((line) => /[",]/.test(line))) {
+    throw new Error(
+      'Expected one plain pubkey column with header. For other CSVs, use attachCase().assertOutput(ids).',
+    )
+  }
+  return run.submitOutput(lines)
+}
+
+async function main() {
+  const [command, ...args] = process.argv.slice(2)
+  if (!command || ['--help', '-h', 'help'].includes(command)) {
+    console.log(HELP)
+    return
+  }
+  if (!['demo', 'serve', 'inspect', 'verify'].includes(command))
+    throw new Error('Unknown command. Run 200ish --help.')
+  const { positionals, values: flags } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      json: { type: 'boolean' },
+      assert: { type: 'boolean' },
+      trace: { type: 'string' },
+      csv: { type: 'string' },
+      page: { type: 'string' },
+      fault: { type: 'string' },
+      case: { type: 'string' },
+    },
+  })
+  if (flags.help) {
+    console.log(HELP)
+    return
+  }
+  const hasPath = command === 'inspect' || command === 'verify'
+  if (positionals.length !== (hasPath ? 1 : 0))
+    throw new Error(hasPath ? 'Specify one input file' : 'Unexpected positional argument')
+  if (
+    (hasPath &&
+      (flags.page !== undefined || flags.fault !== undefined || flags.trace !== undefined)) ||
+    (command !== 'demo' && (flags.case !== undefined || flags.csv !== undefined))
+  )
+    throw new Error('Unsupported option for ' + command)
+  if ([flags.trace, flags.csv, flags.case].includes('')) throw new Error('Empty option value')
+  const parsed = scenarioSchema.safeParse({
+    page: Number(flags.page ?? 3),
+    fault: flags.fault ?? 'once',
+  })
+  if (!parsed.success) throw new Error('Use --page 2, 3 or 7 and --fault once, always or none')
+  const config = parsed.data
+  const json = !!flags.json
+  let record: Trace
+  if (command === 'serve') record = await serve(config, json)
+  else if (command === 'verify') record = await verify(positionals[0]!)
+  else if (command === 'inspect') {
+    const validated = traceSchema.safeParse(JSON.parse(await smallFile(positionals[0]!, 65536)))
+    if (!validated.success) throw new Error('Invalid 200ish trace')
+    record = validated.data
+  } else {
+    if (!flags.case) {
+      if (flags.csv || flags.trace)
+        throw new Error('Select a single --case to save its CSV or trace')
+      const before = await demo(config, 'keep')
+      const after = await demo(config, 'discard')
+      const diff = compare(before, after)
+      if (json) console.log(JSON.stringify(diff))
+      else
+        console.log(
+          '200ish   /   Solami SDK · synthetic accounts · ' +
+            config.fault +
+            ' on page ' +
+            config.page +
+            '\n\nKeep partial rows\n' +
+            summary(before) +
+            '\n\nDiscard partial rows\n' +
+            summary(after) +
+            (diff.sameRequests ? '\n\nSame request history.' : ''),
+        )
+      if (flags.assert && (diff.before.verdict !== 'passed' || diff.after.verdict !== 'passed'))
+        process.exitCode = 1
+      return
+    }
+    const policy = policies.get(flags.case)
+    if (!policy) throw new Error('Unknown demo case. Try restart-cap, discard, append or stop.')
+    record = await demo(config, policy, flags.csv)
+  }
+  if (flags.trace) await save(flags.trace, JSON.stringify(record, null, 2) + '\n')
+  const status = assess(record)
+  console.log(json ? JSON.stringify({ record, ...status }) : summary(record))
+  if ((flags.assert || command === 'serve' || command === 'verify') && status.verdict !== 'passed')
+    process.exitCode = 1
+}
+main().catch((error) => {
+  console.error('200ish: ' + (error instanceof Error ? error.message : 'Command failed'))
+  process.exitCode = 2
+})
