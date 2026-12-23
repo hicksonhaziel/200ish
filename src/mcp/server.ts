@@ -4,6 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 import { FIXTURE, METHOD, TOTAL, scenarioSchema, type Scenario } from '../core/fixture.js'
 import { assess, compare, outputSchema, traceSchema } from '../core/report.js'
+import { captureExample } from '../node/example.js'
 import { IDLE_MS, openCase, type LocalRun } from '../node/server.js'
 
 const runId = z.uuid()
@@ -38,16 +39,9 @@ function fail(message: string) {
 }
 
 async function reference(config: Scenario) {
-  const { exportAccounts, readExport } = await import('../node/exporter.js')
-  async function capture(policy: 'keep' | 'discard') {
-    const run = await openCase(config)
-    try {
-      return await run.submitOutput(readExport(await exportAccounts(run.rpcUrl, policy)))
-    } finally {
-      await run.close()
-    }
-  }
-  return compare(await capture('keep'), await capture('discard'))
+  const before = await captureExample(config, 'keep')
+  const after = await captureExample(config, 'discard')
+  return compare(before.record, after.record)
 }
 
 export async function startMcp() {

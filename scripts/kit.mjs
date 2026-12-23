@@ -1,20 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { zipSync, strToU8 } from 'fflate'
-import { openCase, compare } from '200ish'
-import { exportAccounts, readExport } from '200ish/example'
+import { compare } from '200ish'
+import { captureExample } from '../dist/node/example.js'
 
-async function capture(policy) {
-  const run = await openCase()
-  try {
-    const file = await exportAccounts(run.rpcUrl, policy)
-    return await run.submitOutput(readExport(file))
-  } finally {
-    await run.close()
-  }
-}
-
-const before = await capture('keep')
-const after = await capture('discard')
+const config = { page: 3, fault: 'once' }
+const before = (await captureExample(config, 'keep')).record
+const after = (await captureExample(config, 'discard')).record
 const check = compare(before, after)
 if (!check.sameRequests || check.before.verdict !== 'failed' || check.after.verdict !== 'passed') {
   throw new Error('Expected the two SDK traces to demonstrate the restart bug')

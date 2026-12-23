@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util'
 import { assess, compare, traceSchema, type Trace } from './core/report.js'
 import { scenarioSchema, type Scenario } from './core/fixture.js'
 import { attachCase } from './node/client.js'
+import { captureExample } from './node/example.js'
 import { openCase } from './node/server.js'
 import { summary } from './node/print.js'
 import type { ExportPolicy } from './node/exporter.js'
@@ -61,28 +62,10 @@ async function readTraceFile(path: string) {
 }
 
 async function demo(config: Scenario, policy: ExportPolicy, csv?: string) {
-  const { exportAccounts, readExport } = await import('./node/exporter.js')
-  const run = await openCase(config)
-  try {
-    let text: string
-    try {
-      text = await exportAccounts(run.rpcUrl, policy)
-    } catch (error) {
-      if (
-        error instanceof Error &&
-        error.name === 'SolamiError' &&
-        error.message === 'Rate limited'
-      ) {
-        if (csv) console.error('No complete export to write')
-        return run.inspect()
-      }
-      throw error
-    }
-    if (csv) await save(csv, text)
-    return await run.submitOutput(readExport(text))
-  } finally {
-    await run.close()
-  }
+  const example = await captureExample(config, policy)
+  if (csv && example.csv !== null) await save(csv, example.csv)
+  else if (csv) console.error('No complete export to write')
+  return example.record
 }
 
 async function serve(config: Scenario, json: boolean) {
