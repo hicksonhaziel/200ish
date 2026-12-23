@@ -96,3 +96,7 @@ The CLI expects a plain, unquoted column headed `pubkey`. Other formats should u
 With `--json`, a single demo, inspection or verification prints one JSON object on stdout. The comparison prints two summaries. A server prints one ready event containing its **temporary, private** loopback URL, then a second line with its result. Keep that ready event out of shared logs. Use `--trace` for portable records, which contain only scenario metadata, page visits, error codes, output counts and row numbers.
 
 `serve` and `verify` exit 0 for passed, 1 for failed or unverified, and 2 for command errors. `demo` and `inspect` are informational unless `--assert` is supplied. With that flag every selected result must pass. The default comparison intentionally includes a failed example.
+
+### Dependency notes
+
+The lockfile pins Solami 0.1.56. Its web3.js 1.99.0 dependency uses the browser client from `jayson`. This checkout overrides just that dependency to 5.1.0 to remove the older `stream-json` dependency. A [compatibility test](../test/dependency.test.mjs) checks successful replies and errors with a local fetch stub. Revisit this override when upgrading the SDK. npm applies overrides from the project root, so a separate project installing a packed copy should check its own dependency tree.
