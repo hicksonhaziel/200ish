@@ -184,8 +184,15 @@ export function App() {
               </button>
               <CopyButton
                 className="btn secondary share"
-                text={shareLink(settings)}
-                label="Share scenario link"
+                text={
+                  location.protocol === 'file:'
+                    ? '200ish · Open 200ish.html and append this fragment to the address bar\n' +
+                      shareLink(settings)
+                    : shareLink(settings)
+                }
+                label={
+                  location.protocol === 'file:' ? 'Copy offline scenario' : 'Share scenario link'
+                }
                 success="Copied"
               >
                 <Link2 />

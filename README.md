@@ -14,7 +14,9 @@ Clean restart               1  2  3  4  5  6  7  8  9 10
 
 ## Open the playground
 
-Run the commands below, then open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose **Discard partial rows** to see the same request sequence produce a complete file. [Read the walkthrough](docs/playground.md).
+[Download the offline playground](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), unzip it and open `200ish.html` in your browser. Two recorded traces from the local Solami SDK example are included.
+
+For development, run the commands below and open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose **Discard partial rows** to see the same request sequence produce a complete file. [Read the walkthrough](docs/playground.md).
 
 ```sh
 git clone https://github.com/hicksonhaziel/200ish.git

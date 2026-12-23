@@ -13,7 +13,9 @@
   },
   "include": [
     "src/web",
-    "vite.config.ts"
+    "vite.config.ts",
+    "playwright.config.ts",
+    "e2e"
   ],
   "exclude": []
 }

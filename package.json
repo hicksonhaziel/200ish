@@ -14,14 +14,15 @@
   "scripts": {
     "build": "npm run build:cli && npm run build:web",
     "test": "npm run build:cli && node --test test/*.test.mjs examples/export/*.test.mjs",
-    "format": "prettier --write src test examples e2e *.ts index.html",
-    "format:check": "prettier --check src test examples e2e *.ts index.html",
+    "format": "prettier --write src scripts test examples e2e *.ts index.html",
+    "format:check": "prettier --check src scripts test examples e2e *.ts index.html",
     "demo": "npm run build:cli --silent && node dist/cli.js demo",
     "dev": "vite",
     "build:cli": "tsc -p tsconfig.json",
-    "build:web": "tsc -p tsconfig.web.json && vite build",
+    "build:web": "tsc -p tsconfig.web.json && vite build && node scripts/standalone.mjs",
     "preview": "vite preview",
-    "test:web": "npm run build && playwright test"
+    "test:web": "npm run build && playwright test",
+    "kit": "npm run build && node scripts/kit.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -40,6 +41,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
+    "fflate": "0.8.4",
     "lucide-react": "1.95.0",
     "prettier": "3.10.3",
     "react": "19.3.1",

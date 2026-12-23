@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
@@ -187,4 +188,35 @@ test('phone and tablet layouts fit the viewport and support the full recovery pa
   await button(page, 'Discard partial rows').click()
   await expect(page.getByText('Verified', { exact: true })).toBeInViewport()
   await accessible(page)
+})
+
+test('the single HTML file works offline and never puts its local path on the clipboard', async ({
+  page,
+  context,
+}) => {
+  const requests: string[] = []
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (r) => requests.push(r.url()))
+  await context.setOffline(true)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const url = pathToFileURL('web-dist/200ish.html').href
+  await page.goto(url)
+  await button(page, 'Find first repeat').click()
+  await expect(page.locator('tbody td:first-child')).toHaveText(['1', '2,001'])
+  await button(page, 'Discard partial rows').click()
+  await button(page, 'Copy offline scenario').click()
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText())
+  expect(clipboard).toContain('#v=1&page=3&policy=discard')
+  expect(clipboard).not.toContain('file:')
+  await page.reload()
+  await expect(page.locator('.badge')).toHaveText('Verified')
+  expect(
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      return document.fonts.check('14px Inter')
+    }),
+  ).toBe(true)
+  expect(requests.every((r) => r.startsWith(url))).toBe(true)
+  expect(errors).toEqual([])
 })

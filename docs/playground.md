@@ -1,6 +1,8 @@
 # Inspect a broken export
 
-Start from the checkout with `npm ci` and `npm run dev`. Open the local address Vite prints. Every simulation runs in your browser with a fixed set of synthetic account IDs. The browser never asks for an RPC key or makes a blockchain request.
+For a quick look, [download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html`. The file includes the fonts, simulation and inspector. No server is needed. Use **Import trace** to open `before.trace.json` and `after.trace.json`, captured from the two local SDK 0.1.56 examples.
+
+To run from source, start from the checkout with `npm ci` and `npm run dev`. Open the local address Vite prints. Every simulation runs in your browser with a fixed set of synthetic account IDs. The browser never asks for an RPC key or makes a blockchain request.
 
 ## Follow one duplicate
 
@@ -26,8 +28,12 @@ These counts describe the buggy capped export. At page 7, six original pages are
 
 ## Move between browser and terminal
 
-- **Share** copies only the version, page and restart policy in the URL fragment. The recipient needs access to the same site. It never shares a local endpoint or imported file.
+- **Share** copies only the version, page and restart policy in the URL fragment. The recipient needs access to the same site. When opened from disk, Share copies instructions and the fragment without a local file path. It never shares a fixture endpoint or imported file.
 - **Save trace** exports a compact JSON file marked as a browser simulation. **Import trace** also opens records from the [local CLI](local.md#command-line). The viewer checks the schema, request sequence and count consistency. It cannot authenticate a trace or recompute IDs from the summary.
 - **Copy agent task** copies a prompt scoped to the current failure page. [Connect an MCP client](mcp.md) to exercise your project, then ask it to compare two runs.
 
 The browser uses the same fixture and output checker as the local server. The [browser tests](../e2e/playground.spec.ts) compare the downloaded CSV byte for byte with the file produced by the SDK example.
+
+## Rebuild the download
+
+Run `npm run kit`. This builds the CLI and static site, inlines assets and third-party notices into `web-dist/200ish.html`, runs both SDK examples locally and saves the HTML and JSON records in `docs/200ish.zip`. The normal web build stays in `web-dist/index.html`.
