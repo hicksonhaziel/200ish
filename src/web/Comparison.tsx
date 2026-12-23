@@ -20,6 +20,32 @@ function evidence(result: Result) {
   ]
 }
 
+function changeSummary(before: Result, after: Result) {
+  const a = before.output,
+    b = after.output
+  if (!a || !b) return 'Output is missing for at least one run.'
+  if (before.verdict === 'passed' && after.verdict === 'passed') {
+    const delta = after.requests - before.requests
+    return delta
+      ? 'Same complete set, ' +
+          format(Math.abs(delta)) +
+          (delta < 0 ? ' fewer' : ' more') +
+          (Math.abs(delta) === 1 ? ' request.' : ' requests.')
+      : 'Both exports contain every expected ID once.'
+  }
+  const changes = [
+    [a.missing - b.missing, 'missing IDs'],
+    [a.repeated - b.repeated, 'repeated rows'],
+    [a.unexpected - b.unexpected, 'unexpected IDs'],
+  ] as const
+  return (
+    changes
+      .filter(([n]) => n)
+      .map(([n, label]) => format(Math.abs(n)) + (n > 0 ? ' fewer ' : ' more ') + label)
+      .join(' · ') || 'The discrepancy counts are unchanged.'
+  )
+}
+
 function Verdict({ result }: { result: Result }) {
   const color =
     result.verdict === 'passed' ? 'good' : result.verdict === 'failed' ? 'bad' : 'running'
@@ -53,9 +79,11 @@ export function Comparison({
   const b = evidence(after)
   const history = sameRequests ? 'Same request history' : 'Request histories differ'
   const heading = scenarioLabel(scenario) + ' · ' + history
+  const summary = changeSummary(before, after)
   const report = [
     '**200ish · Recorded export comparison**',
     heading,
+    summary,
     '',
     '| Check | Before (' + leftLabel + ') | After (' + rightLabel + ') |',
     '| --- | ---: | ---: |',
@@ -64,7 +92,11 @@ export function Comparison({
   ].join('\n')
   return (
     <>
-      <p role="status">{heading}</p>
+      <p role="status">
+        {heading}
+        <br />
+        <strong>{summary}</strong>
+      </p>
       <table className="comparison">
         <thead>
           <tr>

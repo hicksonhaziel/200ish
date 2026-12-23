@@ -211,6 +211,13 @@
   border-radius: 50%;
   background: #96978e;
 }
+.project-tests {
+  width: min(100%, 330px);
+  margin-bottom: -7px;
+}
+.project-tests button {
+  font-size: 12px;
+}
 .command-preview {
   border: 1px solid var(--line);
   background: var(--quiet);

@@ -17,6 +17,8 @@ Use Node.js 22.13 or later. From a fresh checkout run `npm ci` and `npm start`. 
 
 Select **My project** and **Start local fixture**. In a separate terminal on the same computer, use **Copy test command** to run the included test from the checkout. To run your own test, use **Copy ISH_RPC_URL** to prefix your command in a POSIX shell. Your test must read this environment variable, use the dummy token and [submit the output](#plug-in-your-code). You can also [submit an existing CSV](#two-terminals) after the exporter has run against this fixture.
 
+For a request-count comparison, choose page 7 and use **SDK restart** for the first test. Start a new fixture with the same settings. Select **HTTP cursor retry** and run its command. **Compare runs** shows two passing outputs with different histories. The second client retries page 7 directly, saving six requests.
+
 The lab never executes a project command. The private URL is included in the copied command, so keep it out of shared logs, screenshots and source control. The lab stores just the latest two run summaries and the latest built-in CSV in memory. Save a trace to keep a record. A project file stays with your process. Close the server with Ctrl+C. Closing the browser tab alone leaves the terminal running.
 
 ## Start with a passing regression test

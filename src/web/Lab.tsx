@@ -73,6 +73,8 @@ function Preview({ scenario, strategy }: Plan) {
 
 function Project({ url }: { url: string }) {
   const env = 'ISH_RPC_URL=' + url
+  const [cursor, setCursor] = useState(false)
+  const command = 'node --test examples/' + (cursor ? 'rpc' : 'export') + '/export.test.mjs'
   return (
     <section className="surface connect-project">
       <div className="section-head flex items-center justify-between">
@@ -84,17 +86,26 @@ function Project({ url }: { url: string }) {
       </div>
       <div className="connect-body">
         <p>
-          In another terminal, run the included test from the 200ish folder. Or copy just the
-          environment variable and prefix your own test command.
+          Prefix your own test with the environment variable below. To try a built-in test, copy its
+          command and run it in a second terminal from the 200ish folder.
         </p>
+        <div className="segment project-tests" role="group" aria-label="Example test">
+          <button aria-pressed={!cursor} onClick={() => setCursor(false)}>
+            SDK restart
+          </button>
+          <button aria-pressed={cursor} onClick={() => setCursor(true)}>
+            HTTP cursor retry
+          </button>
+        </div>
         <div className="command-preview">
-          <code>ISH_RPC_URL=•••• node --test examples/export/export.test.mjs</code>
+          <code>ISH_RPC_URL=•••• {command}</code>
         </div>
         <div className="flex flex-wrap gap-3">
           <CopyButton
             label="Copy test command"
             className="btn primary"
-            text={env + ' node --test examples/export/export.test.mjs'}
+            key={command}
+            text={env + ' ' + command}
           >
             <Copy />
             Copy test command
