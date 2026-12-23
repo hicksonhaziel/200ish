@@ -15,7 +15,7 @@ import {
 
 const row = z.int().min(1).max(MAX_ROWS)
 const numberOfRows = z.int().min(0).max(MAX_ROWS)
-const outputSchema = z
+export const outputSchema = z
   .strictObject({
     rows: numberOfRows,
     unique: numberOfRows,

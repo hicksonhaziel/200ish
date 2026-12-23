@@ -39,3 +39,13 @@ node --test examples/export/export.test.mjs
 # Intentional failure. The count is right but the IDs are wrong.
 ISH_DEMO_BUG=1 node --test examples/export/export.test.mjs
 ```
+
+## For coding agents
+
+[Connect via MCP](docs/mcp.md) and ask the agent to reproduce the problem, inspect the export and compare a fresh run after the fix.
+
+```sh
+codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp
+```
+
+Try `run_example` first. To test your project, use `start_run`, run the [attached test](examples/export/export.test.mjs) in the host, then call `inspect_run` and `compare_runs`. Call `close_run` when you're done.

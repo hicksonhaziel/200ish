@@ -19,6 +19,7 @@
     "demo": "npm run build --silent && node dist/cli.js demo"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "bs58": "6.0.0",
     "solami": "0.1.56",
     "zod": "4.6.7"
@@ -46,7 +47,8 @@
   "files": [
     "dist",
     "examples/export",
-    "docs/local.md"
+    "docs/local.md",
+    "docs/mcp.md"
   ],
   "bin": {
     "200ish": "./dist/cli.js"

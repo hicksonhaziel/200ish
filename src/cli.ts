@@ -14,6 +14,7 @@ const HELP = `200ish  /  Test an account export under a Solami rate limit.
   200ish serve     Start a single local run for your own exporter
   200ish verify <export.csv>   Submit one pubkey column to ISH_RPC_URL
   200ish inspect <trace.json>  Read a saved trace locally
+  200ish mcp       Launch the local MCP server over stdio
 
   --page 2|3|7             Inject the fault on this page (default 3)
   --fault once|always|none Rate limit policy (default once)
@@ -131,6 +132,10 @@ async function main() {
   if (!command || ['--help', '-h', 'help'].includes(command)) {
     console.log(HELP)
     return
+  }
+  if (command === 'mcp' && args.length === 0) {
+    const { startMcp } = await import('./mcp/server.js')
+    return startMcp()
   }
   if (!['demo', 'serve', 'inspect', 'verify'].includes(command))
     throw new Error('Unknown command. Run 200ish --help.')
