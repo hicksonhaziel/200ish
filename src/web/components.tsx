@@ -5,6 +5,7 @@ import {
   X,
   ArrowUpRight,
   FileInput,
+  FileCheck2,
   Terminal,
   PanelsTopLeft,
   Cable,
@@ -21,7 +22,19 @@ export function Logo() {
   )
 }
 
-export function Header({ open, reset }: { open: (v: Panel) => void; reset: () => void }) {
+export function Header({
+  open,
+  reset,
+  check,
+  mode,
+  back,
+}: {
+  open: (v: Panel) => void
+  reset: () => void
+  check: () => void
+  mode: 'playground' | 'record' | 'file'
+  back: () => void
+}) {
   return (
     <header className="masthead">
       <div className="wrap topbar flex items-center">
@@ -29,9 +42,21 @@ export function Header({ open, reset }: { open: (v: Panel) => void; reset: () =>
           <Logo />
         </button>
         <nav className="flex items-center" aria-label="Workspace">
-          <button className="nav-item active" aria-current="page" onClick={reset}>
+          <button
+            className={'nav-item' + (mode === 'playground' ? ' active' : '')}
+            aria-current={mode === 'playground' ? 'page' : undefined}
+            onClick={back}
+          >
             <PanelsTopLeft />
             Playground
+          </button>
+          <button
+            className={'nav-item' + (mode === 'file' ? ' active' : '')}
+            aria-current={mode === 'file' ? 'page' : undefined}
+            onClick={check}
+          >
+            <FileCheck2 />
+            Check CSV
           </button>
           <button className="nav-item" onClick={() => open('local')}>
             <Terminal />

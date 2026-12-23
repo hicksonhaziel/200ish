@@ -15,6 +15,7 @@ import {
 import { failurePages, METHOD, PAGE_SIZE } from '../core/fixture'
 import type { Trace } from '../core/report'
 import { Header, CopyButton, type Panel } from './components'
+import { CheckCsv } from './CheckCsv'
 import { Timeline } from './Timeline'
 import { Inspector } from './Inspector'
 import { ExportFile } from './ExportFile'
@@ -44,6 +45,7 @@ export function App() {
   const view = useMemo(() => createView(settings), [settings])
   const [selection, setSelection] = useState<Selection>(() => failedRequest(page))
   const [panel, setPanel] = useState<Panel>(null)
+  const [checking, setChecking] = useState(false)
   const [record, setRecord] = useState<Trace | null>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
@@ -68,6 +70,7 @@ export function App() {
           : []
 
   function choose(next: Settings, first = false) {
+    setChecking(false)
     setRecord(null)
     setPaused(false)
     setCursor(null)
@@ -150,8 +153,20 @@ export function App() {
       ' missing accounts.'
   return (
     <>
-      <Header open={open} reset={() => choose(initial)} />
-      {record ? (
+      <Header
+        open={open}
+        reset={() => choose(initial)}
+        back={() => choose(settings)}
+        mode={checking ? 'file' : record ? 'record' : 'playground'}
+        check={() => {
+          setChecking(true)
+          setRecord(null)
+          finish()
+        }}
+      />
+      {checking ? (
+        <CheckCsv sample={view.ids} goLocal={() => open('local')} />
+      ) : record ? (
         <Recorded key={revision} record={record} onBack={() => choose(settings)} />
       ) : (
         <main className="wrap content">
@@ -321,6 +336,7 @@ export function App() {
         onClose={() => setPanel(null)}
         settings={settings}
         onLoad={(trace) => {
+          setChecking(false)
           setRecord(trace)
           setRevision((i) => i + 1)
           window.scrollTo(0, 0)

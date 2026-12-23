@@ -1,0 +1,346 @@
+.csv-start {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  padding: clamp(16px, 2vw, 32px);
+  gap: clamp(18px, 4vw, 68px);
+  align-items: center;
+}
+.csv-start .drop-area {
+  background: var(--paper);
+  min-height: 338px;
+  align-content: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.csv-start .drop-area:hover,
+.csv-start .drop-area.dragging {
+  background: var(--red-soft);
+  border-color: var(--verm);
+}
+.csv-start .drop-area svg {
+  width: 30px;
+  height: 30px;
+  color: var(--red);
+}
+.csv-start-note {
+  max-width: 345px;
+  padding: 16px 10px;
+}
+.csv-start-note h2 {
+  margin-top: 16px;
+  font-size: 25px;
+  letter-spacing: -0.9px;
+}
+.csv-start-note p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin-block: 12px 22px;
+}
+.csv-source,
+.csv-source > div,
+.csv-source label,
+.report-actions,
+.coverage-key,
+.coverage-key span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.csv-source {
+  padding: 14px var(--gutter);
+  font-weight: 530;
+}
+.csv-source > div {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+}
+.csv-source > div span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.csv-source > div svg {
+  width: 18px;
+  height: 18px;
+}
+.csv-source label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.column-select {
+  position: relative;
+  min-width: 0;
+  display: inline-flex;
+}
+.column-select select {
+  appearance: none;
+  max-width: min(38vw, 256px);
+  padding: 8px 35px 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: 500 12px var(--font-mono);
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.column-select svg {
+  right: 10px;
+  top: 50%;
+  position: absolute;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.csv-source > .quiet {
+  width: 32px;
+  height: 34px;
+  justify-content: center;
+}
+.csv-error,
+.csv-note {
+  font-size: 13px;
+  margin: 18px 0;
+  color: var(--muted);
+}
+.csv-error {
+  background: var(--red-soft);
+  color: var(--red);
+  padding: 12px 18px;
+  border-radius: 8px;
+  border: 1px solid #edb7a8;
+}
+.csv-check .counts {
+  padding-bottom: 22px;
+}
+.coverage {
+  padding: 21px var(--gutter);
+  border-block: 1px solid var(--line-light);
+}
+.coverage .fine,
+.issue-panel .fine {
+  font-size: 12px;
+}
+.coverage-pages {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+  margin-block: 18px;
+}
+.coverage-page {
+  font: 500 12px var(--font-mono);
+  border-radius: 6px;
+  display: grid;
+  gap: 7px;
+  place-items: center;
+  border: 1px solid transparent;
+  padding: 5px 2px;
+}
+.coverage-page:hover {
+  background: var(--quiet);
+}
+.coverage-page[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--quiet);
+}
+.coverage-page > span:first-child {
+  font-size: 11px;
+  color: var(--green);
+  line-height: 16px;
+}
+.coverage-page.has-gaps > span:first-child,
+.coverage-page.has-repeats > span:first-child {
+  color: var(--red);
+}
+.coverage-track,
+.coverage-key i.gap {
+  background: repeating-linear-gradient(135deg, #f9f7f4, #f9f7f4 3px, #dad6ce 3px, #dad6ce 5px);
+}
+.coverage-track {
+  width: 100%;
+  height: 80px;
+  display: flex;
+  align-items: end;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.coverage-track > span,
+.coverage-key i {
+  background: #333932;
+}
+.coverage-track > span {
+  width: 100%;
+}
+.has-repeats .coverage-track > span,
+.coverage-key i.extra {
+  background: var(--verm);
+}
+.coverage-key .gap {
+  border: 1px solid #e1dfd6;
+}
+.coverage-key {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 17px;
+  margin-bottom: 9px;
+}
+.coverage-key span {
+  gap: 6px;
+}
+.coverage-key i {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+.csv-callout {
+  padding: 20px var(--gutter);
+  font-size: 14px;
+}
+.csv-callout p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.csv-filters {
+  height: 50px;
+  gap: 20px;
+  border-bottom: 1px solid var(--line-light);
+  padding: 0 var(--gutter);
+}
+.issue-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 12px var(--font-mono);
+  padding: 0 var(--gutter);
+  min-height: 43px;
+  border-bottom: 1px solid var(--line-light);
+}
+.issue-list > div span:last-child {
+  color: var(--muted);
+}
+.issue-list p,
+.issue-ok {
+  color: var(--muted);
+  padding: 36px var(--gutter);
+  font-size: 13px;
+}
+.issue-ok h3 {
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.issue-ok svg {
+  color: var(--green);
+  width: 35px;
+  height: 35px;
+  background: var(--green-soft);
+  border-radius: 50%;
+  padding: 7px;
+  margin-bottom: 17px;
+}
+.report-actions {
+  padding: 18px var(--gutter);
+  border-top: 1px solid var(--line-light);
+}
+.report-actions .primary {
+  flex: 1;
+}
+.csv-check footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 1020px) {
+  .coverage-pages {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .coverage-track {
+    height: 44px;
+  }
+  .brand {
+    margin-right: 22px;
+  }
+  .topbar nav,
+  .head-actions {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .nav-item .lucide {
+    display: none;
+  }
+  .csv-start {
+    grid-template-columns: 1fr;
+  }
+  .csv-start .drop-area {
+    min-height: 220px;
+  }
+  .csv-start-note {
+    max-width: none;
+  }
+  .csv-start-note h2 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 740px) {
+  .csv-source {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28px;
+    gap: 12px;
+  }
+  .csv-source label {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .column-select select {
+    max-width: min(52vw, 270px);
+  }
+  .topbar nav {
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .csv-source > div span {
+    max-width: calc(100% - 32px);
+  }
+  .csv-start .drop-area {
+    font-size: 14px;
+  }
+  .coverage-key {
+    gap: 9px;
+    font-size: 11px;
+  }
+  .csv-filters {
+    gap: 13px;
+    justify-content: space-between;
+  }
+}
+
+.coverage-track > span {
+  background-image:
+    linear-gradient(90deg, transparent 0 calc(100% - 1.5px), white calc(100% - 1.5px)),
+    linear-gradient(0deg, transparent 0 calc(100% - 1.5px), white calc(100% - 1.5px));
+  background-size: 10% 10%;
+}
+.find-issue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--quiet);
+  border-bottom: 1px solid var(--line-light);
+  padding: 0 var(--gutter);
+  color: var(--muted);
+}
+.find-issue input {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.find-issue input::placeholder {
+  color: var(--muted);
+}
+.find-issue input:focus-visible {
+  outline: 0;
+}
+.find-issue:focus-within {
+  box-shadow: inset 0 0 0 2px #2875c1;
+}

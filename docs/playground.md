@@ -16,6 +16,20 @@ To run from source, start from the checkout with `npm ci` and `npm run dev`. Ope
 
 The page map is in output order. Each block represents 1,000 rows and each square represents ten. Repeated blocks have a restart symbol and a different color. Select a block to jump to its rows. Search by a one-based row number or a case-sensitive public key fragment.
 
+## Check your own export
+
+**Check CSV** reads a file created against the 200ish fixture. To see how it works before wiring up your project, choose **Check example CSV**. This serializes the current simulation and parses it like an imported file.
+
+![The first two pages have extra rows and the last two pages are missing](images/coverage.png)
+
+The coverage map groups matches by **expected fixture page**. In the broken example, pages 1 and 2 have 1,000 extra rows each. The striped pages 9 and 10 have no matches. Choose page 9, then enter `8240` in the row search to find a specific omission. In **Repeated**, you can enter either the first or repeated row number.
+
+- If your file has no `pubkey` header, select the account ID column from the menu. Quoted fields, other columns, line endings and a UTF-8 BOM are supported.
+- **Unexpected** counts distinct IDs outside the fixture. Repeating the same unknown ID contributes one unexpected ID and additional repeated rows.
+- **Copy report** and **JSON** omit keys, headers, other column values and file names. A coverage report has no request history. Use **Import trace** for recorded runs.
+
+The [command-line checker](local.md#check-a-csv-without-an-active-run) uses the same parser and limits. Live account lists do not match this synthetic dataset.
+
 ## Compare a fix
 
 Open **Import trace** and choose `before.trace.json` from the download or a trace saved by the CLI. In the recorded view, choose **Compare traces** and select `after.trace.json`. The comparison uses the same rules as the CLI and MCP. It requires a matching fault page and policy. **Swap order** reverses the two columns. **Copy report** puts a Markdown table of counts and source labels on the clipboard for a pull request.

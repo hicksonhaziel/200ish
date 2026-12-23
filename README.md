@@ -20,7 +20,7 @@ Clean restart               1  2  3  4  5  6  7  8  9 10
 
 [Download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html` in your browser. Two recorded traces from the local Solami SDK example are included.
 
-For development, run the commands below and open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose **Discard partial rows** to see the same request sequence produce a complete file. [Read the walkthrough](docs/playground.md).
+For development, run the commands below and open the address Vite prints. Click **Find first repeat** to connect two rows to their source requests. Choose **Discard partial rows** to see the same request sequence produce a complete file. [Read the walkthrough](docs/playground.md) or [check a local CSV](docs/playground.md#check-your-own-export) to find missing accounts by page and repeated keys by row.
 
 ```sh
 git clone https://github.com/hicksonhaziel/200ish.git

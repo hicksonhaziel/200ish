@@ -299,3 +299,60 @@ test('pause, scrub and compare received rows with the capped export', async ({ p
   await expect(page.locator('.badge')).toHaveText('Verified')
   await accessible(page)
 })
+
+test('check a local CSV, find specific rows and export only aggregate counts', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const requests: string[] = []
+  await page.goto('/200ish.html')
+  await button(page, 'Check CSV').click()
+  await accessible(page)
+  page.on('request', (r) => requests.push(r.url()))
+  await button(page, 'Check example CSV').click()
+  await expect(page.locator('.metric b')).toHaveText(['10,000', '8,000', '2,000', '2,000'])
+  await page.getByRole('button', { name: /Page 09.*0 present/ }).click()
+  await expect(page.locator('.issue-list')).toContainText('Fixture row 8,001')
+  await page.getByRole('searchbox').fill('8,240')
+  await expect(page.locator('.issue-list>div')).toHaveCount(1)
+  await expect(page.locator('.issue-list')).toContainText('8,240')
+  await accessible(page)
+  const file = async (text: string) =>
+    page.locator('input[type=file]').setInputFiles({
+      name: 'customer-specific-name.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(text),
+    })
+  await file('label,account\r\n"quoted, note",private-key-value\r\nlabel,private-key-value\r\n')
+  await expect(page.getByRole('status').filter({ hasText: 'Choose the column' })).toBeVisible()
+  await page.getByRole('combobox').selectOption('account')
+  await expect(page.getByText('No fixture IDs matched.')).toBeVisible()
+  await button(page, 'Unexpected').click()
+  await expect(page.locator('.issue-list')).toContainText('Unknown ID')
+  await button(page, 'Copy report').click()
+  const report = await page.evaluate(() => navigator.clipboard.readText())
+  expect(report).toContain('1 unexpected')
+  expect(report).not.toMatch(/customer-specific|private-key|quoted, note/)
+  const dl = page.waitForEvent('download')
+  await button(page, 'JSON').click()
+  const content = await readFile(await (await dl).path(), 'utf8')
+  expect(content).not.toMatch(/customer-specific|private-key|quoted, note/)
+  expect(JSON.parse(content).output.unexpected).toBe(1)
+  await file('pubkey\n"broken')
+  await expect(page.getByRole('alert')).toContainText('Invalid CSV')
+  await expect(page.locator('.metric')).toHaveCount(0)
+  await button(page, 'Remove CSV').click()
+  await expect(button(page, 'Check example CSV')).toBeVisible()
+  await button(page, 'Playground').click()
+  await button(page, 'Discard partial rows').click()
+  await button(page, 'Check CSV').click()
+  await button(page, 'Check example CSV').click()
+  await expect(page.getByText('No discrepancies')).toBeVisible()
+  await expect(page.locator('.badge')).toHaveText('Complete')
+  for (const width of [320, 375, 768, 851, 920, 1010, 1250]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
+  }
+  expect(requests.filter((url) => !url.startsWith('blob:'))).toEqual([])
+})
