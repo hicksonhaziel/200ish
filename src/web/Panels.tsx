@@ -1,12 +1,13 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { ArrowUpRight, Columns2, FileJson, Upload, ArrowRight, Terminal } from 'lucide-react'
+import { ArrowUpRight, Columns2, FileJson, Upload, ArrowRight } from 'lucide-react'
 import { Requests } from './Requests'
 import { Comparison } from './Comparison'
 import { assess, compare, type Trace } from '../core/report'
 import { METHOD } from '../core/fixture'
-import { CopyButton, Modal, Snippet, type Panel } from './components'
+import { Modal, Snippet, type Panel } from './components'
 import { Counts } from './ExportFile'
-import { agentTask, format, GUIDE, readTrace, REPO, scenarioLabel, type Settings } from './model'
+import { AgentSetup, Walkthrough } from './GettingStarted'
+import { format, GUIDE, readTrace, REPO, scenarioLabel, type Settings } from './model'
 
 function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; before?: Trace }) {
   const input = useRef<HTMLInputElement>(null)
@@ -257,19 +258,19 @@ type Props = {
   onClose: () => void
   settings: Settings
   onLoad: (trace: Trace) => void
+  apply: () => void
   showRepeat: () => void
 }
-export function Panels({ panel, onClose, settings, onLoad, showRepeat }: Props) {
+export function Panels({ panel, onClose, settings, onLoad, showRepeat, apply }: Props) {
   if (!panel) return null
   const titles = {
     import: 'Import trace',
     local: 'Run the local CLI',
     mcp: 'Connect a coding agent',
-    help: 'What happened to the export?',
+    help: 'How 200ish works',
   }
-  const prior = (settings.page - 1) * 1000
   return (
-    <Modal title={titles[panel]} onClose={onClose}>
+    <Modal title={titles[panel]} onClose={onClose} wide={panel === 'mcp' || panel === 'help'}>
       {panel === 'import' ? (
         <TraceImport onLoad={onLoad} />
       ) : panel === 'local' ? (
@@ -299,80 +300,9 @@ export function Panels({ panel, onClose, settings, onLoad, showRepeat }: Props) 
           </a>
         </>
       ) : panel === 'mcp' ? (
-        <>
-          <p>
-            Give your coding agent a repeatable test. 200ish provides a local endpoint and checks
-            the finished export. Your agent runs the project test.
-          </p>
-          <h3>
-            <Terminal /> Connect Codex
-          </h3>
-          <p>Run once from your built 200ish checkout.</p>
-          <Snippet text={'codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp'} />
-          <h3>Try the bundled example</h3>
-          <Snippet
-            label="Copy example prompt"
-            text={
-              'Call 200ish run_example for page ' +
-              settings.page +
-              '. Explain how the two exports differ.'
-            }
-          />
-          <h3>Test your own exporter</h3>
-          <p>
-            Use the project test helper to submit final public keys. Request history alone leaves
-            the export unverified.
-          </p>
-          <div className="flex items-center flex-wrap gap-3">
-            <CopyButton
-              label="Copy agent task"
-              text={agentTask(settings.page)}
-              className="btn primary"
-            >
-              Copy agent task <ArrowRight />
-            </CopyButton>
-            <a className="quiet" href={GUIDE + 'mcp.md'} target="_blank" rel="noreferrer">
-              Other clients <ArrowUpRight />
-            </a>
-          </div>
-        </>
+        <AgentSetup page={settings.page} />
       ) : (
-        <>
-          <p>
-            This browser example asks for 10,000 synthetic accounts, one page of 1,000 at a time.
-            Each account should appear exactly once in the CSV.
-          </p>
-          <h3>01 &nbsp; Page {settings.page} failed</h3>
-          <p>
-            The HTTP response said 200 OK. The JSON inside said “Rate limited”. The Solami SDK
-            reports an error and stops. Our example exporter starts again at page one.
-          </p>
-          <h3>02 &nbsp; The first {format(prior)} rows stayed in memory</h3>
-          <p>
-            Keeping partial rows and trimming the restarted export to 10,000 puts early accounts in
-            the file twice. The last pages get cut off.
-          </p>
-          <h3>03 &nbsp; Start fresh</h3>
-          <p>
-            Discard the partial rows before restarting. The request history stays the same, but
-            every ID now appears once.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button className="btn primary" onClick={showRepeat}>
-              Find the first repeat
-              <ArrowRight />
-            </button>
-            <a
-              className="quiet"
-              href="https://solami.dev/docs/troubleshooting#rate-limits"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Solami docs
-              <ArrowUpRight />
-            </a>
-          </div>
-        </>
+        <Walkthrough page={settings.page} showRepeat={showRepeat} apply={apply} />
       )}
     </Modal>
   )

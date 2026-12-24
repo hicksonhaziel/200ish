@@ -4,6 +4,12 @@ For a quick look, [download the ZIP](https://github.com/hicksonhaziel/200ish/raw
 
 To run from source, start from the checkout with `npm ci` and `npm run dev`. Open the local address Vite prints. Every simulation runs in your browser with a fixed set of synthetic account IDs. The browser never asks for an RPC key or makes a blockchain request.
 
+## Start with Quick tour
+
+Choose a failure page, then **Quick tour** beside the title. The tour follows the page you selected. **Follow the retry** shows both copies of one public key. Choose **Inspect rows** to see the actual pair in the table, or **See the fix** to compare the page order. **Try the fix** applies a clean restart to the simulation.
+
+<img src="images/tour.png" width="540" alt="Quick tour shows the first repeated public key and the two row numbers">
+
 ## Follow one duplicate
 
 1. **Read the result.** The example asks for 10,000 accounts. The CSV has 10,000 data rows, but only 8,000 unique IDs.

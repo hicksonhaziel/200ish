@@ -195,10 +195,18 @@ export function Modal({
   )
 }
 
-export function Snippet({ text, label = 'Copy command' }: { text: string; label?: string }) {
+export function Snippet({
+  text,
+  label = 'Copy command',
+  scrollable = false,
+}: {
+  text: string
+  label?: string
+  scrollable?: boolean
+}) {
   return (
     <div className="snippet">
-      <pre>{text}</pre>
+      <pre tabIndex={scrollable ? 0 : undefined}>{text}</pre>
       <CopyButton label={label} text={text} />
     </div>
   )

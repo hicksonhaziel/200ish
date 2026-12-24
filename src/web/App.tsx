@@ -4,6 +4,9 @@ import {
   Bot,
   ChevronDown,
   CircleHelp,
+  Compass,
+  Terminal,
+  Cable,
   FileDown,
   Link2,
   Pause,
@@ -217,12 +220,13 @@ export function App() {
               <div className="flex items-center gap-3 title-row">
                 <h1>Account export</h1>
                 <button
-                  className="quiet help"
+                  className="tour-trigger"
                   onClick={() => open('help')}
-                  aria-label="How it works"
+                  aria-label="Quick tour"
                   title="How it works"
                 >
-                  <CircleHelp />
+                  <Compass />
+                  Quick tour
                 </button>
               </div>
               <p>
@@ -381,6 +385,22 @@ export function App() {
               </CopyButton>
             </div>
           </div>
+          <section className="handoff" aria-label="Test your code">
+            <div>
+              <h2>Try this failure in your project</h2>
+              <p>Run the real SDK or give your agent a test for page {page}. No API key needed.</p>
+            </div>
+            <div>
+              <button className="btn secondary" onClick={hasLab ? goLab : () => open('local')}>
+                <Terminal />
+                {hasLab ? 'Open lab' : 'Run locally'}
+              </button>
+              <button className="btn primary" onClick={() => open('mcp')}>
+                <Cable />
+                Connect agent
+              </button>
+            </div>
+          </section>
           <footer className="flex items-center justify-between gap-3">
             <button className="quiet" onClick={() => open('help')}>
               <CircleHelp />
@@ -406,6 +426,13 @@ export function App() {
           setRevision((i) => i + 1)
           window.scrollTo(0, 0)
           setPanel(null)
+        }}
+        apply={() => {
+          choose({ page, policy: 'discard' })
+          setPanel(null)
+          requestAnimationFrame(() =>
+            document.querySelector('.timeline')?.scrollIntoView({ block: 'nearest' }),
+          )
         }}
         showRepeat={() => {
           choose({ page, policy: 'keep' }, true)

@@ -51,6 +51,12 @@ For a client using `mcpServers`, merge the entry into your config and substitute
 
 Keep the client process and the project test on the same machine and network namespace. A cloud sandbox or a separate container may have a different loopback interface.
 
+## Choose an agent task
+
+Open **MCP** in the playground, then **3. Try it**. Pick **SDK example** to check the bundled client, **Saved trace** to review recorded evidence, or **My exporter** to test your own application. Copy the prompt into a connected agent. The browser supplies instructions and never changes your editor settings.
+
+<img src="images/agent.png" width="540" alt="Choose a client and copy its local MCP connection command">
+
 ## First five minutes
 
 Start with the bundled example.

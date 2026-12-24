@@ -1,0 +1,354 @@
+.tour-trigger,
+.handoff,
+.handoff > div:last-child,
+.guide-actions,
+.setup-switch,
+.expected-results > div,
+.tour-progress,
+.tour-pages > div,
+.tour-pair > div,
+.tour-pair b,
+.tour-envelope div,
+.tour-envelope code,
+.tour-envelope span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour-trigger {
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 20px;
+  border: 1px solid #dadbd2;
+  background: white;
+  font-size: 12px;
+  font-weight: 540;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+}
+.tour-trigger .lucide {
+  color: var(--red);
+  width: 14px;
+}
+.tour-trigger:hover {
+  background: var(--red-soft);
+  border-color: #f8b5a3;
+}
+.handoff {
+  justify-content: space-between;
+  margin: 0 0 22px;
+  background:
+    linear-gradient(100deg, #fff 42%, #ffffffb8 72%),
+    radial-gradient(#bdbfb6 1px, transparent 1px) 0 0/10px 10px;
+  padding: 22px var(--gutter);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  gap: 20px;
+}
+.handoff h2 {
+  font-size: 17px;
+  letter-spacing: -0.52px;
+}
+.handoff p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.guide-actions,
+.tour-progress,
+.tour-pair > div {
+  justify-content: space-between;
+}
+.guide-actions {
+  padding-top: 15px;
+  border-top: 1px solid var(--line-light);
+}
+.tour-progress button {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0 10px;
+  border-bottom: 3px solid var(--line);
+  font-size: 13px;
+  font-weight: 530;
+  color: var(--muted);
+  letter-spacing: -0.15px;
+}
+.tour-progress button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--verm);
+}
+.tour-progress button:hover {
+  color: var(--red);
+}
+.tour-art {
+  display: grid;
+  place-items: center;
+  min-height: 172px;
+  padding: 17px;
+  background: radial-gradient(#dcded5 0.85px, transparent 1px) 0 0/12px 12px #f7f8f4;
+  border: 1px solid var(--line-light);
+  border-radius: 10px;
+}
+.tour-envelope,
+.tour-pair {
+  width: min(100%, 314px);
+  background: white;
+  border: 1px solid #d6d8d1;
+  box-shadow:
+    0 3px 0 #e7e9e1,
+    0 6px 12px #131b1210;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 560;
+}
+.tour-envelope span,
+.tour-envelope code {
+  font: 500 12px var(--font-mono);
+}
+.tour-envelope span {
+  color: var(--green);
+  gap: 4px;
+  margin-left: auto;
+}
+.tour-envelope code {
+  color: var(--red);
+  background: var(--red-soft);
+  margin-top: 13px;
+  padding: 11px;
+  border-radius: 6px;
+}
+.tour-pair > div {
+  padding: 5px 0;
+}
+.tour-pair b {
+  border-top: 1px dashed var(--line);
+  color: var(--red);
+  font-weight: 540;
+  padding-top: 10px;
+  margin-top: 6px;
+}
+.tour-pair code {
+  font-size: 12px;
+  padding: 1px 5px;
+  background: var(--red-soft);
+  border-radius: 4px;
+}
+.tour-pages {
+  width: min(100%, 420px);
+  font-size: 12px;
+  font-weight: 540;
+}
+.tour-pages > div {
+  gap: 4px;
+  margin: 5px 0 10px;
+}
+.tour-pages > div:last-child {
+  margin-bottom: 0;
+}
+.tour-pages code {
+  flex: 1;
+  line-height: 32px;
+  text-align: center;
+  color: white;
+  background: #383c36;
+  border-radius: 5px;
+}
+.tour-pages .twice {
+  background: var(--red);
+}
+.tour-pages > div:last-child code {
+  background: var(--green);
+}
+.tour-copy {
+  min-height: 108px;
+}
+.tour-copy h3 {
+  font-size: 19px;
+  letter-spacing: -0.65px;
+  margin-bottom: 7px;
+}
+.tour-copy p,
+.setup-step p {
+  line-height: 1.6;
+  color: #535650;
+  font-size: 14px;
+}
+.setup-step {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.setup-step h3 {
+  font-size: 17px;
+  letter-spacing: -0.45px;
+}
+.setup-step .fine {
+  color: var(--muted);
+  font-size: 12px;
+}
+.setup-step .quiet {
+  justify-self: start;
+}
+.setup-switch {
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.setup-switch button {
+  padding: 7px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 530;
+  white-space: nowrap;
+  letter-spacing: -0.18px;
+}
+.setup-switch button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.setup-switch button:hover {
+  color: var(--ink);
+}
+.setup-step .snippet pre {
+  min-width: 0;
+}
+.setup-step .snippet pre[tabindex] {
+  max-height: 220px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.setup-step .snippet .icon-btn {
+  align-self: start;
+  flex: none;
+}
+.expected-results {
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+.expected-results .kicker {
+  color: inherit;
+}
+.expected-results div {
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.expected-results b {
+  font-weight: 570;
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .handoff {
+    display: grid;
+    gap: 12px;
+  }
+  .handoff > div:last-child {
+    flex-wrap: wrap;
+  }
+  .tour-trigger {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 550px) {
+  .title-row {
+    gap: 9px;
+  }
+  .tour-trigger {
+    height: 30px;
+    font-size: 11px;
+  }
+  .handoff .btn,
+  .guide-actions .btn {
+    font-size: 12px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .tour-progress {
+    gap: 5px;
+  }
+  .tour-progress button {
+    font-size: 11px;
+  }
+  .tour-pages > div {
+    gap: 2px;
+  }
+  .tour-pages code {
+    font-size: 10px;
+    line-height: 28px;
+  }
+  .tour-art {
+    padding: 10px;
+  }
+  .tour-envelope,
+  .tour-pair {
+    padding: 12px 10px;
+    font-size: 12px;
+  }
+  .setup-step .snippet pre {
+    font-size: 11px;
+  }
+  .setup-switch {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .setup-switch button,
+  .onboarding-tabs button {
+    font-size: 12px;
+  }
+  .guide-actions .quiet {
+    font-size: 12px;
+  }
+  .expected-results b {
+    font-size: 12px;
+  }
+  .expected-results div {
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .title-row h1 {
+    font-size: 23px;
+  }
+  .setup-switch button,
+  .onboarding-tabs button {
+    font-size: 11px;
+  }
+  .setup-switch {
+    gap: 6px;
+  }
+  .tour-progress button {
+    font-size: 10px;
+  }
+  .handoff .btn {
+    flex: 1;
+    padding-inline: 5px;
+  }
+  .guide-actions .btn {
+    padding-inline: 6px;
+  }
+  .tour-trigger svg.lucide {
+    display: none;
+  }
+}
+@media (min-width: 741px) and (max-width: 819px) {
+  .title-row h1 {
+    font-size: 26px;
+    white-space: nowrap;
+  }
+  .intro .btn.share {
+    width: 40px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .intro .btn.share span {
+    display: none;
+  }
+  .intro:has(.tour-trigger) p,
+  .intro:has(.tour-trigger) code {
+    font-size: 11px;
+  }
+}

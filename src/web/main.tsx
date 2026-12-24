@@ -5,6 +5,7 @@ import './styles.css'
 import './check.css'
 import './lab.css'
 import './playground.css'
+import './onboarding.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

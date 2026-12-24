@@ -10,7 +10,7 @@
 
 ## Follow one account
 
-Extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. No install, keys or internet connection needed.
+Extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. No install, keys or internet connection needed. Start with **Quick tour** to see how a full CSV can still be missing accounts.
 
 1. **Select the red 03.** The server replied HTTP 200. The JSON inside says `Rate limited`. The SDK stops after 2,000 accounts.
 2. **Find first repeat.** The sample exporter restarts at page one and keeps its old rows. The very same public key appears in rows **1** and **2,001**.
@@ -67,7 +67,7 @@ A passing run must reach the configured fault, reach the last page and export ev
 
 ## Test a real Rust client
 
-[Run the Alight wallet history example](examples/alight/README.md) to test five cases over local HTTPS. Interrupt a lookup after one row, then compare a valid empty history with the same list carrying the wrong request ID. The test checks what Alight actually wrote to disk.
+A [wallet history test with Alight](examples/alight/README.md#what-we-observed) caught a real validation gap. A reply with the wrong request ID produced a successful capture with zero rows. The same test rejected the reply after a local patch. All five cases used scripted HTTPS responses.
 
 ## Terminal and coding agents
 
@@ -81,9 +81,17 @@ node dist/cli.js check accounts.csv --column pubkey
 
 [CLI options and exit codes](docs/local.md#command-line) · [Check CSV in the browser](docs/playground.md#check-your-own-export)
 
+Choose **MCP** in the playground for setup commands and a task matched to your scenario. From a checkout with dependencies installed, run this first.
+
 ```sh
-codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp
+npm run mcp:check
 ```
+
+This starts a temporary server and checks six tools and the SDK example. [Connect Codex, Claude Code or a JSON client →](docs/mcp.md#connect)
+
+- **SDK example** compares the two included exporters without touching your project.
+- **Saved trace** lets an agent review a file from **Save trace** with `review_trace`. Add a second trace to compare a fix after both test sessions have ended.
+- **My exporter** checks IDs from your application’s output using a fresh local fixture.
 
 > Call run_example for page 3. Explain why the two files have the same length. Show the first repeated row and the count of missing IDs.
 
