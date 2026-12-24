@@ -34,6 +34,27 @@ Append `--json` for request histories and outcomes. A failed expectation exits 1
 
 The last pair changes a single field. [JSON-RPC correlates replies by ID](https://www.jsonrpc.org/specification#response_object). The incorrect ID is deliberately injected by the test. It says nothing about how often a provider might return one. Even strict matching cannot distinguish unrelated replies that reuse the same ID.
 
+## What we observed
+
+In a local run of the full Rust CLI at `759a597`, four tests passed. Alight caught the HTTP 200 rate limit and left no file, even though the first transaction had already arrived. The valid null response produced one row and a count of one unavailable transaction.
+
+The last two cases isolate a separate issue. Alight sent ID 1 both times. 200ish changed only the response ID.
+
+| Reply to the signature request           | Original CLI            | Local ID check          |
+| ---------------------------------------- | ----------------------- | ----------------------- |
+| `{"jsonrpc":"2.0","id":1,"result":[]}`   | Exit 0, zero rows saved | Exit 0, zero rows saved |
+| `{"jsonrpc":"2.0","id":999,"result":[]}` | Exit 0, zero rows saved | Exit 2, no file         |
+
+The [original parser](https://github.com/hicksonhaziel/Alight/blob/759a597b28224508f619aacbd8022b8a33a5c39c/crates/alight-ingest/src/lib.rs#L524-L531) checked for an error or a result without matching the ID. In a separate test copy, we defined `RPC_REQUEST_ID` as the numeric ID 1, used it for the outgoing request and added this check before parsing the reply.
+
+```rust
+if body["id"].as_u64() != Some(RPC_REQUEST_ID) {
+    return Err(ProbeError::Format);
+}
+```
+
+All five cases passed in that copy. The change was local. The incorrect reply was synthetic, and the experiment made no live provider requests.
+
 ## How it works
 
 [run.mjs](run.mjs) starts with Alight’s sanitized transaction fixture and makes a synthetic second record so the failure occurs after one row. It scripts a network identity check, the signature list and up to two transaction reads. Here is the last test in isolation, using the same setup variables as the runner.

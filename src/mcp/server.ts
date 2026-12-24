@@ -125,6 +125,37 @@ export async function startMcp() {
   )
 
   server.registerTool(
+    'review_trace',
+    {
+      title: 'Review a saved 200ish trace',
+      description:
+        'Read the JSON object from Save trace, or the record field of inspect_run. Supply a second trace as after to compare a fix. Does not run the project or verify the original file. Never send endpoint URLs, credentials or raw IDs.',
+      inputSchema: z.strictObject({ trace: traceSchema, after: traceSchema.optional() }),
+      outputSchema: z.strictObject({
+        evidence: z.literal('recorded-counts'),
+        source: z.enum(['browser', 'local']),
+        scenario: scenarioSchema,
+        result: summary,
+        comparison: z.strictObject(comparison).optional(),
+      }),
+      annotations: reading,
+    },
+    ({ trace, after }) => {
+      try {
+        return result({
+          evidence: 'recorded-counts',
+          source: trace.source ?? 'local',
+          scenario: trace.scenario,
+          result: { ...assess(trace), requests: trace.steps.length, output: trace.output },
+          ...(after ? { comparison: compare(trace, after) } : {}),
+        })
+      } catch {
+        return fail('Use matching failure pages and fault policies.')
+      }
+    },
+  )
+
+  server.registerTool(
     'compare_runs',
     {
       title: 'Compare two runs under the same fault',

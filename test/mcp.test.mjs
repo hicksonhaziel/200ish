@@ -52,6 +52,7 @@ test('an MCP session can hand endpoints to project tests and compare the finishe
     'close_run',
     'compare_runs',
     'inspect_run',
+    'review_trace',
     'run_example',
     'start_run',
   ])
@@ -144,4 +145,30 @@ test('prompts and read-only resources describe the same fixture and expire with 
   await ok('close_run', { runId: a.runId })
   await assert.rejects(read())
   assert.deepEqual(await list(), [uri])
+})
+
+test('saved browser traces can be reviewed without a live run or a claimed verdict', async (t) => {
+  const { ok, call } = await session(t)
+  const { simulate } = await import('../dist/core/simulate.js')
+  const record = (page, policy) => ({
+    ...simulate({ page, fault: 'once' }, policy).record,
+    source: 'browser',
+  })
+  const trace = record(3, 'keep')
+  const review = await ok('review_trace', { trace })
+  assert.equal(review.evidence, 'recorded-counts')
+  assert.equal(review.source, 'browser')
+  assert.equal(review.result.verdict, 'failed')
+  assert.equal(review.result.output.missing, 2000)
+  const comparison = await ok('review_trace', { trace, after: record(3, 'discard') })
+  assert.equal(comparison.comparison.after.verdict, 'passed')
+  assert.equal(comparison.comparison.sameRequests, true)
+  assert.equal((await call('review_trace', { trace, after: record(2, 'discard') })).isError, true)
+  for (const invalid of [
+    { ...trace, verdict: 'passed' },
+    { ...trace, rpcUrl: 'http://localhost' },
+    { ...trace, steps: [trace.steps[2]] },
+  ]) {
+    assert.equal((await call('review_trace', { trace: invalid })).isError, true)
+  }
 })

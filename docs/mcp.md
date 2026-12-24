@@ -4,13 +4,39 @@
 
 ## Connect
 
-Build the checkout with `npm ci && npm run build`. From the checkout root, register the built file in [Codex](https://developers.openai.com/codex/mcp/) if you want a persistent connection.
+Use Node 22.13+ and run these commands in a POSIX shell. If you already cloned the repository, start at `npm ci` in its root.
+
+```sh
+git clone https://github.com/hicksonhaziel/200ish.git
+cd 200ish
+npm ci
+npm run mcp:check
+```
+
+The check builds the CLI, starts a temporary stdio server and calls it through the official MCP client. Expect six tools, 2,000 missing IDs in the first SDK export and 10,000 unique IDs in the second. The check leaves your editor settings alone.
+
+Choose one client below. Run the command from the same checkout and keep that directory in place. Start a fresh agent session after connecting.
+
+### [Codex](https://developers.openai.com/codex/mcp/)
 
 ```sh
 codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp
 ```
 
-For another stdio client, substitute the absolute path to the file on your machine.
+Check with `codex mcp get twohundredish`. Remove with `codex mcp remove twohundredish`.
+
+### [Claude Code](https://code.claude.com/docs/en/mcp)
+
+```sh
+claude mcp add --scope user twohundredish -- node "$PWD/dist/cli.js" mcp
+claude mcp get twohundredish
+```
+
+User scope lets you run the server from another project. Remove with `claude mcp remove --scope user twohundredish`.
+
+### Other stdio clients
+
+For a client using `mcpServers`, merge the entry into your config and substitute the absolute path to the file on your machine.
 
 ```json
 {
@@ -23,7 +49,7 @@ For another stdio client, substitute the absolute path to the file on your machi
 }
 ```
 
-Use Node 22.13 or later. Keep the client process and the project test on the same machine and network namespace. A cloud sandbox or a separate container may have a different loopback interface.
+Keep the client process and the project test on the same machine and network namespace. A cloud sandbox or a separate container may have a different loopback interface.
 
 ## First five minutes
 
@@ -37,6 +63,14 @@ Then try the real project-test workflow from the checkout.
 
 The command the host runs for each attempt is `node --test examples/export/export.test.mjs`, with the environment variables scoped to that process. The [stdio integration test](../test/mcp.test.mjs) exercises this workflow using the official TypeScript client and two independent test processes.
 
+## Review a saved trace
+
+Choose **Save trace** in the playground. Attach the JSON to an agent with access to your local MCP server. You can also attach two files to compare different recovery strategies for the same scenario.
+
+> Use review_trace with the first JSON object as trace and the second as after. Compare missing and repeated IDs and tell me whether the requests changed. Use only the recorded evidence. Leave my code untouched.
+
+The tool accepts a trace object, including the `record` field of an inspection. It validates the history, derives the verdict and reports the source. No original run ID or open fixture is needed. Treat imported counts as reported data. A trace cannot establish which file was parsed.
+
 ## Use your application
 
 Replace the sample writer and parser as shown in the [local guide](local.md). The test must read the temporary URL, point its SDK at the fixture, and submit the final public keys. Then ask the agent to apply the same failure twice.
@@ -45,6 +79,7 @@ Replace the sample writer and parser as shown in the [local guide](local.md). Th
 
 | Tool | Arguments | What it returns |
 | --- | --- | --- |
+| `review_trace` | `trace`, optional `after` | Recomputed verdict from a saved trace and optional comparison. No access to files, URLs or running fixtures. |
 | `run_example` | optional `page` | Two real SDK examples, explicitly labeled `bundled-example`. No project test is executed. |
 | `start_run` | optional `page`, `fault` | Run ID, private loopback URL, fixture settings and attachment instructions |
 | `inspect_run` | `runId` | Request steps, output counts, fault and terminal flags, verdict and reasons |
@@ -69,7 +104,7 @@ You can also save the resource text or just the `record` field as a trace file. 
 
 ### What is shared
 
-The start response includes the private endpoint needed to connect a test. The other results use aggregate counts and row numbers. The tools cannot accept shell commands, file paths, destination URLs or a claimed verdict. The local verifier calculates counts from submitted IDs. An honest test must supply the real output. The tool cannot authenticate imported traces or verify which file a test parsed.
+The review tool receives only the supplied trace objects. The start response includes the private endpoint needed to connect a test. The other results use aggregate counts and row numbers. The tools cannot accept shell commands, file paths, destination URLs or a claimed verdict. The local verifier calculates counts from submitted IDs. An honest test must supply the real output. The tool cannot authenticate imported traces or verify which file a test parsed.
 
 ### Troubleshooting
 

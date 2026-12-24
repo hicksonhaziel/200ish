@@ -19,6 +19,7 @@
     "check": "npm run format:check && npm run build && npm run test:node && playwright test",
     "format": "prettier --write src scripts test examples e2e *.ts index.html",
     "format:check": "prettier --check src scripts test examples e2e *.ts index.html",
+    "mcp:check": "npm run build:cli --silent && node scripts/check-mcp.mjs",
     "demo": "npm run build:cli --silent && node dist/cli.js demo",
     "dev": "vite",
     "start": "npm run build --silent && node dist/cli.js lab",
