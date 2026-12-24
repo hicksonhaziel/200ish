@@ -2,6 +2,8 @@
 
 For a quick look, [download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html`. The file includes the fonts, simulation and inspector. No server is needed. Use **Import trace** to open `before.trace.json` and `after.trace.json`, captured from the two local SDK 0.1.56 examples.
 
+Open [200ish on GitHub Pages](https://hicksonhaziel.github.io/200ish/). The hosted playground runs entirely in the browser. Files you select stay on your device. The local lab and MCP server run separately on your machine.
+
 To run from source, start from the checkout with `npm ci` and `npm run dev`. Open the local address Vite prints. Every simulation runs in your browser with a fixed set of synthetic account IDs. The browser never asks for an RPC key or makes a blockchain request.
 
 ## Start with Quick tour

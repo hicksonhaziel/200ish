@@ -4,13 +4,13 @@
 
 200ish tests what happens to a Solami account export when a page fails mid-scan. Follow the retry in your browser, then run the same failure against your own code and check the IDs in the file it wrote.
 
-[**Download the offline playground**](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip)　·　[Local lab](#run-the-local-lab)　·　[Project test](docs/local.md#install-the-helper-in-another-project)　·　[MCP](docs/mcp.md)
+[**Open the playground**](https://hicksonhaziel.github.io/200ish/)　·　[Offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip)　·　[Local lab](#run-the-local-lab)　·　[Project test](docs/local.md#install-the-helper-in-another-project)　·　[MCP](docs/mcp.md)
 
 [![The inspector shows HTTP 200 with RPC error -32005. Two orange blocks mark 2,000 repeated rows in the CSV.](docs/images/playground.png)](docs/playground.md)
 
 ## Follow one account
 
-Extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. No install, keys or internet connection needed. Start with **Quick tour** to see how a full CSV can still be missing accounts.
+Open the [live playground](https://hicksonhaziel.github.io/200ish/) or extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. No install, keys or internet connection needed. Start with **Quick tour** to see how a full CSV can still be missing accounts.
 
 1. **Select the red 03.** The server replied HTTP 200. The JSON inside says `Rate limited`. The SDK stops after 2,000 accounts.
 2. **Find first repeat.** The sample exporter restarts at page one and keeps its old rows. The very same public key appears in rows **1** and **2,001**.
