@@ -83,6 +83,7 @@
     "web-dist/200ish.html",
     "examples/export",
     "examples/rpc",
+    "examples/alight",
     "docs/local.md",
     "docs/mcp.md"
   ],

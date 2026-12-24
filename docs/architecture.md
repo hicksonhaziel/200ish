@@ -20,12 +20,17 @@ exporter                                             │
 
 The [web tests](../e2e/playground.spec.ts) check the simulated CSV against the SDK example byte for byte. This is a local compatibility check. No part of the suite makes a request to a production RPC.
 
+## Ordered reads in a project test
+
+For other read paths, [openReadScript](../src/node/script.ts) matches a short list of methods and exact parameters on a separate loopback endpoint. The client receives the scripted result, a mismatched ID or a rate limit. The [Alight example](../examples/alight/README.md) uses temporary TLS credentials, checks the request history, then reads the CLI’s saved capture. Only the example runner executes the trusted local binary. The playground, lab and MCP server cannot launch it.
+
 ## Data boundaries
 
 | Component | What it can see | What leaves it |
 | --- | --- | --- |
 | Check CSV | A file selected by the user | Counts, page coverage and row numbers when the user exports a report |
 | Fixture | RPC envelopes and the final ID list submitted by a test | Page visits, error codes and aggregate findings |
+| Read script | Test steps and the client’s RPC calls | Method names, synthetic request and response IDs, and error codes for the calling test |
 | Local lab | The last two runs, the latest built-in example CSV and an active project URL | In-memory state for its own browser page. The project URL is available only while the fixture is listening |
 | MCP | Fixtures created in that stdio session | A private URL on start, then structured evidence without keys |
 | Saved trace | Scenario, visits and optional output summary | A portable record that anyone can edit |

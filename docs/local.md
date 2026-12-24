@@ -1,6 +1,6 @@
 # Test an exporter on your machine
 
-The fixture implements one read, [Solami getProgramAccountsV2](https://solami.dev/docs/rpc#getprogramaccountsv2). It listens on an ephemeral IPv4 loopback port. The URL includes a random run path. Keep that URL local, and use a fresh run for every assertion.
+The account fixture implements one read, [Solami getProgramAccountsV2](https://solami.dev/docs/rpc#getprogramaccountsv2). It listens on an ephemeral IPv4 loopback port. The URL includes a random run path. Keep that URL local, and use a fresh run for every assertion.
 
 ## Run the local lab
 
@@ -91,6 +91,34 @@ try {
 ```
 
 The test exercises pagination and identity. The account data contains zero-filled placeholders. No WebSocket is opened. The SDK appends a token parameter, for which this fixture accepts only `local-only`. Never use a real key.
+
+## Script other RPC reads
+
+Use `openReadScript` in a Node test for a client that makes a known sequence of reads. The [Alight example](../examples/alight/README.md) launches a Rust process over local HTTPS and checks a saved wallet history file.
+
+```js
+import { openReadScript } from '200ish'
+
+const slot = { method: 'getSlot', params: [{ commitment: 'finalized' }] }
+const run = await openReadScript([
+  { ...slot, rateLimit: true },
+  { ...slot, result: 123 },
+])
+try {
+  // Pass the temporary URL to the code under test. Assert its return value too.
+  const value = await readSlotWithOneRetry(run.rpcUrl)
+  run.assertComplete()
+  if (value !== 123) throw new Error('Unexpected slot')
+} finally {
+  await run.close()
+}
+```
+
+Each step matches the exact method and JSON parameters in order. Supply a JSON `result`, including null, or `rateLimit: true` for HTTP 200 with error −32005. Add `responseId` to a result to test a mismatched reply. By default the server echoes the request ID.
+
+The helper accepts 1–32 steps for methods starting with `get` followed by a capital letter. It accepts single JSON-RPC 2.0 POST requests with array parameters and an integer or string ID. Use synthetic request IDs. The server rejects browser origins, credentials in standard authorization or API key headers, and requests larger than 8 KiB. It listens on IPv4 loopback for up to ten minutes. Pass `{ key, cert }` as the second argument for HTTPS with test-only PEM buffers.
+
+`run.inspect()` returns method names, request and response IDs, and error codes. `run.assertComplete()` checks that every step ran without unexpected calls. Call it after the client finishes. Your test owns the output assertions. These histories are separate from the account playground, CSV verifier and MCP traces.
 
 ## What a verdict means
 

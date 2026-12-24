@@ -65,6 +65,10 @@ try {
 
 A passing run must reach the configured fault, reach the last page and export every expected ID exactly once. No submitted output means **unverified**, even if the server sent every page. [Install the local helper and adapt a test →](docs/local.md#install-the-helper-in-another-project)
 
+## Test a real Rust client
+
+[Run the Alight wallet history example](examples/alight/README.md) to test five cases over local HTTPS. Interrupt a lookup after one row, then compare a valid empty history with the same list carrying the wrong request ID. The test checks what Alight actually wrote to disk.
+
 ## Terminal and coding agents
 
 After `npm run build`, use the CLI directly or register the local stdio server in an MCP client.
@@ -87,7 +91,7 @@ For a project audit, choose [`audit_export`](docs/mcp.md#prompts-and-resources) 
 
 ## What runs where
 
-[Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit inside HTTP 200. The broken retry belongs to the example application. 200ish is an independent project using a fixed set of synthetic accounts and one [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2). It never forwards traffic to a chain. Live account files will not match this fixture.
+[Solami documents](https://solami.dev/docs/troubleshooting#rate-limits) a rate limit inside HTTP 200. The broken retry belongs to the example application. 200ish is independent. Its playground uses a fixed set of synthetic accounts and one [paginated RPC method](https://solami.dev/docs/rpc#getprogramaccountsv2). It never forwards traffic to a chain. Live account files will not match this fixture.
 
 The playground simulates the scan in memory. The lab and CLI use real loopback HTTP. Reports omit credentials, endpoint URLs and public keys. Keep the temporary URL for a running project test private. [Architecture and trust boundaries →](docs/architecture.md)
 
