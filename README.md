@@ -21,6 +21,20 @@ Open the [live playground](https://hicksonhaziel.github.io/200ish/) or extract t
 
 Try **By page** to see gaps, or pause **Replay** and step through the second attempt. The kit also includes two traces recorded with the real SDK. [Walk through a trace comparison →](docs/playground.md#compare-a-fix)
 
+## Connect Codex
+
+Using the 0.1.0 release candidate? From the folder containing the [packed archive](docs/mcp.md#one-command-setup), run one command with Node.js 22.13+, npm and the Codex CLI on Linux or macOS.
+
+```sh
+npx --yes ./200ish-0.1.0.tgz setup codex
+```
+
+Setup installs an isolated copy under `~/.200ish`, checks all six tools and the SDK example, then registers `twohundredish`. It preserves any existing registration. Try this in a fresh Codex chat.
+
+> Use twohundredish to run the page 3 example. Show me the first duplicate and explain how both exports reached 10,000 rows.
+
+[Build from source, verify or disconnect →](docs/mcp.md#connect)
+
 ## Run the local lab
 
 Use Node.js 22.13 or newer.
@@ -110,7 +124,7 @@ npm run dev                 # Browser simulation with hot reload
 npm test                    # Node, SDK, CLI, MCP and example tests
 npx playwright install chromium
 npm run check               # Formatting, types, build, Node and browser tests
-npm run test:package        # Install and test the tarball in a temporary project
+npm run test:package        # Build and test the tarball in a temporary project
 npm run kit                 # Rebuild the offline ZIP and both SDK traces
 npm run screenshots         # Capture the built UI for these guides
 ```

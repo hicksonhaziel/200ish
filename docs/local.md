@@ -34,7 +34,7 @@ The second command intentionally fails. It restarts the SDK iterator after the f
 
 ## Install the helper in another project
 
-There is no registry release. From a built checkout run `npm pack`. In your project, install the resulting archive as a development dependency.
+To use a local build, run `npm ci` and `npm pack` from the 200ish checkout. In your project, install the resulting archive as a development dependency.
 
 ```sh
 npm install --save-dev /path/to/200ish/200ish-0.1.0.tgz

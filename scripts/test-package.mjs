@@ -9,14 +9,34 @@ const exec = promisify(execFile)
 const dir = await mkdtemp(join(tmpdir(), '200ish-consumer-'))
 const npm = process.env.npm_execpath
 if (!npm) throw new Error('Run this check via npm run test:package')
-const env = { ...process.env, ISH_RPC_URL: '', ISH_DEMO_BUG: '0' }
+// Even under publish --dry-run the local pack and consumer install need
+// real files. Only these temporary operations get their own npm options.
+const env = { ...process.env, npm_config_dry_run: 'false', ISH_RPC_URL: '', ISH_DEMO_BUG: '0' }
 const node = (...args) => exec(process.execPath, args, { cwd: dir, env, timeout: 120000 })
 const cli = (...args) => node('node_modules/200ish/dist/cli.js', ...args)
 try {
   const pkg = JSON.parse(await readFile('package.json', 'utf8'))
-  const packed = await exec(process.execPath, [npm, 'pack', '--json', '--pack-destination', dir])
+  const packed = await exec(
+    process.execPath,
+    [npm, 'pack', '--json', '--foreground-scripts=false', '--pack-destination', dir],
+    { env },
+  )
   const [{ filename, files }] = JSON.parse(packed.stdout)
-  assert.ok(files.some((f) => f.path === 'web-dist/200ish.html'))
+  assert.equal(pkg.private, undefined)
+  assert.equal(pkg.publishConfig.access, 'public')
+  for (const entry of [
+    pkg.bin['200ish'],
+    'dist/node/setup.js',
+    'dist/mcp/check.js',
+    'web-dist/200ish.html',
+    'docs/mcp.md',
+  ]) {
+    assert.ok(
+      files.some((f) => f.path === entry),
+      'Missing ' + entry,
+    )
+  }
+  assert.ok(!files.some((f) => /^(src|test|examples\/alight|node_modules|\.github)\//.test(f.path)))
   assert.ok(!files.some((f) => /\.env|three-day-plan|\.trace\.json/.test(f.path)))
   const consumer = {
     private: true,

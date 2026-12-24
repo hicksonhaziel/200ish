@@ -19,6 +19,7 @@ const HELP = `200ish  /  Test an account export under a Solami rate limit.
   200ish verify <export.csv>   Submit a CSV column to ISH_RPC_URL
   200ish inspect <trace.json>  Read a saved trace locally
   200ish compare <before.json> <after.json>   Compare saved traces
+  200ish setup codex    Install, verify and register a local server for Codex
   200ish mcp       Launch the local MCP server over stdio
 
   --column <name>          CSV column for check or verify (default pubkey)
@@ -154,6 +155,10 @@ async function main() {
     })
     if (values.help) return console.log(HELP)
     return lab(!!values.json)
+  }
+  if (command === 'setup' && args.length === 1 && args[0] === 'codex') {
+    const { setupCodex } = await import('./node/setup.js')
+    return setupCodex()
   }
   if (command === 'mcp' && args.length === 0) {
     const { startMcp } = await import('./mcp/server.js')

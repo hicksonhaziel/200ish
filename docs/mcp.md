@@ -2,6 +2,22 @@
 
 200ish runs as a local [MCP stdio server](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Your agent can start a fixture, run your project test using its existing host permissions, and compare the evidence from two runs. No Solami account, model API key, or hosted MCP endpoint is needed by 200ish.
 
+## One-command setup
+
+Use Node.js 22.13+, npm and the Codex CLI on Linux or macOS. Verify that `codex mcp list` works. For the release candidate, run this from the folder containing the trusted package archive.
+
+```sh
+npx --yes ./200ish-0.1.0.tgz setup codex
+```
+
+To create that archive from the [source](https://github.com/hicksonhaziel/200ish), run `npm ci` and `npm pack` in the checkout. Alternatively, run `npm run build:cli` followed by `node dist/cli.js setup codex` after installing dependencies.
+
+The command creates a dedicated directory under `~/.200ish`. It installs the server dependencies and Solami 0.1.56 with npm lifecycle scripts disabled. This needs registry access once. It starts the server over stdio, verifies six tools and runs the example. Only then does it call `codex mcp add` with absolute paths to Node and the installed CLI. Future chats can start the server independently of the npm cache or checkout. Setup never needs an RPC key.
+
+**Verify.** Run `codex mcp get twohundredish`, open a fresh Codex chat and [try the page 3 example](#first-five-minutes). If you already registered the server, setup preserves that entry, even if disabled.
+
+**Disconnect or upgrade.** Note the path from `codex mcp get twohundredish`. Run `codex mcp remove twohundredish`. For a managed install, remove only its corresponding `~/.200ish/codex-…` directory once old sessions have closed. Run setup again to install a newer version or refresh the Node path after moving Node. A checkout-based registration uses the source directory instead.
+
 ## Connect
 
 Use Node 22.13+ and run these commands in a POSIX shell. If you already cloned the repository, start at `npm ci` in its root.

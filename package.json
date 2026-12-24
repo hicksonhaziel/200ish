@@ -1,7 +1,14 @@
 {
   "name": "200ish",
   "version": "0.1.0",
-  "private": true,
+  "license": "UNLICENSED",
+  "homepage": "https://hicksonhaziel.github.io/200ish/",
+  "bugs": "https://github.com/hicksonhaziel/200ish/issues",
+  "keywords": ["solami", "solana", "json-rpc", "mcp", "codex", "testing"],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "description": "Reproduce interrupted Solami account scans and verify the exported public keys.",
   "type": "module",
   "repository": {
@@ -13,9 +20,11 @@
   },
   "scripts": {
     "build": "npm run build:cli && npm run build:web",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run check && npm run test:package",
     "test": "npm run build:cli && npm run test:node",
     "test:node": "node --test test/*.test.mjs examples/export/*.test.mjs examples/rpc/*.test.mjs",
-    "test:package": "npm run build && node scripts/test-package.mjs",
+    "test:package": "node scripts/test-package.mjs",
     "check": "npm run format:check && npm run build && npm run test:node && playwright test",
     "format": "prettier --write src scripts test examples e2e *.ts index.html",
     "format:check": "prettier --check src scripts test examples e2e *.ts index.html",
@@ -84,11 +93,10 @@
     "web-dist/200ish.html",
     "examples/export",
     "examples/rpc",
-    "examples/alight",
     "docs/local.md",
     "docs/mcp.md"
   ],
   "bin": {
-    "200ish": "./dist/cli.js"
+    "200ish": "dist/cli.js"
   }
 }
