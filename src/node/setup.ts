@@ -34,6 +34,9 @@ export async function setupCodex() {
   try {
     console.log('Installing 200ish and the example SDK in ' + dir)
     await cp(new URL('../', import.meta.url), join(dir, 'dist'), { recursive: true })
+    for (const file of ['LICENSE', 'NOTICE']) {
+      await cp(new URL('../../' + file, import.meta.url), join(dir, file))
+    }
     const runtime = {
       private: true,
       type: 'module',

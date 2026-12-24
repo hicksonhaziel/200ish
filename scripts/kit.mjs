@@ -14,6 +14,8 @@ if (!check.sameRequests || check.before.verdict !== 'failed' || check.after.verd
 const json = (trace) => strToU8(JSON.stringify(trace, null, 2) + '\n')
 const archive = zipSync(
   {
+    'LICENSE.txt': readFileSync('web-dist/LICENSE.txt'),
+    'NOTICE.txt': readFileSync('web-dist/NOTICE.txt'),
     '200ish.html': readFileSync('web-dist/200ish.html'),
     'before.trace.json': json(before),
     'after.trace.json': json(after),

@@ -1,7 +1,8 @@
 {
   "name": "200ish",
   "version": "0.1.0",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
+  "author": "Haze (@hicksonbuilds)",
   "homepage": "https://hicksonhaziel.github.io/200ish/",
   "bugs": "https://github.com/hicksonhaziel/200ish/issues",
   "keywords": ["solami", "solana", "json-rpc", "mcp", "codex", "testing"],
@@ -89,6 +90,8 @@
     }
   },
   "files": [
+    "LICENSE",
+    "NOTICE",
     "dist",
     "web-dist/200ish.html",
     "examples/export",

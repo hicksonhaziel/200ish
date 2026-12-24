@@ -25,6 +25,8 @@ try {
   assert.equal(pkg.private, undefined)
   assert.equal(pkg.publishConfig.access, 'public')
   for (const entry of [
+    'LICENSE',
+    'NOTICE',
     pkg.bin['200ish'],
     'dist/node/setup.js',
     'dist/mcp/check.js',

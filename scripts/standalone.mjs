@@ -27,6 +27,14 @@ for (const name of [
   notices += '\n\n## ' + name + '\n\n' + readFileSync('node_modules/' + name + '/LICENSE', 'utf8')
 }
 writeFileSync('web-dist/third-party.md', notices)
+const attribution = ['NOTICE', 'LICENSE']
+  .map((file) => {
+    const text = readFileSync(file, 'utf8')
+    writeFileSync(join('web-dist', file + '.txt'), text)
+    return text
+  })
+  .join('\n')
+notices = attribution + '\n' + notices
 const bundled = page
   .replace('./mark.svg', dataUri('mark.svg', 'image/svg+xml'))
   .replace(script, () => '<script type="module">' + js + '</script>')

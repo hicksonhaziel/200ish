@@ -130,3 +130,7 @@ npm run screenshots         # Capture the built UI for these guides
 ```
 
 The SDK can emit a Node `punycode` deprecation warning on stderr. See the [dependency notes](docs/local.md#dependency-notes) for the pinned version and scoped override.
+
+## License
+
+Copyright 2026 Haze (@hicksonbuilds). 200ish is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Bundled third-party code and fonts retain their respective licenses.
