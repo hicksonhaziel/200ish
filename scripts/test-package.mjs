@@ -35,7 +35,8 @@ try {
     ),
   )
   await copyFile('examples/rpc/export.test.mjs', join(dir, 'rpc.test.mjs'))
-  await node('--test', 'rpc.test.mjs')
+  await copyFile('test/script.test.mjs', join(dir, 'script.test.mjs'))
+  await node('--test', 'rpc.test.mjs', 'script.test.mjs')
   await assert.rejects(cli('demo'), (e) => e.code === 2 && /require solami/.test(e.stderr))
   console.log('Independent project verified an on-disk CSV without the SDK.')
 

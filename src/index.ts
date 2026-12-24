@@ -11,3 +11,4 @@ export {
 export { FIXTURE, METHOD, PROGRAM, PAGE_SIZE, TOTAL, type Scenario } from './core/fixture.js'
 
 export { analyzeCsv, parseAccountCsv, type CsvReport, type CsvAnalysis } from './core/csv.js'
+export { openReadScript, type ReadStep } from './node/script.js'

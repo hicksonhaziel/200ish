@@ -13,7 +13,7 @@ import {
   type Step,
 } from '../core/fixture.js'
 
-const envelope = z.strictObject({
+export const envelope = z.strictObject({
   jsonrpc: z.literal('2.0'),
   id: z.union([z.string().max(128), z.int()]),
   method: z.string().max(128),
