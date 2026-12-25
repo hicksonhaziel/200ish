@@ -35,7 +35,6 @@ try {
   await capture('tour', 'dialog')
   await page.keyboard.press('Escape')
   await click('MCP')
-  await click('Connect client')
   await capture('agent', 'dialog')
   await page.keyboard.press('Escape')
   await click('By page')

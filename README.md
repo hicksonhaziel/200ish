@@ -1,4 +1,4 @@
-# <img width="187" alt="200ish" src="docs/images/wordmark.svg">
+# <img width="187" alt="200ish" src="https://raw.githubusercontent.com/hicksonhaziel/200ish/main/docs/images/wordmark.svg">
 
 **Your CSV has 10,000 rows. Why are 2,000 accounts missing?**
 
@@ -6,11 +6,29 @@
 
 [**Open the playground**](https://hicksonhaziel.github.io/200ish/)　·　[Offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip)　·　[Local lab](#run-the-local-lab)　·　[Project test](docs/local.md#install-the-helper-in-another-project)　·　[MCP](docs/mcp.md)
 
+## Connect Codex
+
+Run this in a terminal with Node.js 22.13+, npm and the Codex CLI on Linux or macOS.
+
+```sh
+npx --yes 200ish@0.1.0 setup codex
+```
+
+The [npm package](https://www.npmjs.com/package/200ish) installs a local server under `~/.200ish`, checks six tools and runs the Solami SDK example before registering `twohundredish`. Existing registrations are preserved.
+
+Open a fresh Codex chat and try this.
+
+> Use twohundredish to run the page 3 example. Show me the first duplicate and explain why both exports have 10,000 rows.
+
+Expect **2,000 missing accounts** before the fix and **10,000 unique accounts** afterwards. This example uses synthetic accounts. To check your own code, [connect an exporter test](docs/local.md#plug-in-your-code).
+
+[Verify or disconnect](docs/mcp.md#one-command-setup) · [Claude Code and other MCP clients](docs/mcp.md#connect)
+
 [![The inspector shows HTTP 200 with RPC error -32005. Two orange blocks mark 2,000 repeated rows in the CSV.](docs/images/playground.png)](docs/playground.md)
 
 ## Follow one account
 
-Open the [live playground](https://hicksonhaziel.github.io/200ish/) or extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. No install, keys or internet connection needed. Start with **Quick tour** to see how a full CSV can still be missing accounts.
+Open the [live playground](https://hicksonhaziel.github.io/200ish/) or extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. The downloaded kit works offline without installation or keys. Start with **Quick tour** to see how a full CSV can still be missing accounts.
 
 1. **Select the red 03.** The server replied HTTP 200. The JSON inside says `Rate limited`. The SDK stops after 2,000 accounts.
 2. **Find first repeat.** The sample exporter restarts at page one and keeps its old rows. The very same public key appears in rows **1** and **2,001**.
@@ -20,20 +38,6 @@ Open the [live playground](https://hicksonhaziel.github.io/200ish/) or extract t
 [![Two copies of a public key link to requests 01 and 04](docs/images/row-match.png)](docs/playground.md#follow-one-duplicate)
 
 Try **By page** to see gaps, or pause **Replay** and step through the second attempt. The kit also includes two traces recorded with the real SDK. [Walk through a trace comparison →](docs/playground.md#compare-a-fix)
-
-## Connect Codex
-
-Using the 0.1.0 release candidate? From the folder containing the [packed archive](docs/mcp.md#one-command-setup), run one command with Node.js 22.13+, npm and the Codex CLI on Linux or macOS.
-
-```sh
-npx --yes ./200ish-0.1.0.tgz setup codex
-```
-
-Setup installs an isolated copy under `~/.200ish`, checks all six tools and the SDK example, then registers `twohundredish`. It preserves any existing registration. Try this in a fresh Codex chat.
-
-> Use twohundredish to run the page 3 example. Show me the first duplicate and explain how both exports reached 10,000 rows.
-
-[Build from source, verify or disconnect →](docs/mcp.md#connect)
 
 ## Run the local lab
 
@@ -59,6 +63,10 @@ Open the address printed in the terminal. Choose **Run example**, **Try a clean 
 Use **My project** to [compare the two passing strategies](docs/local.md#watch-your-own-test) or attach a test from another terminal.
 
 ## Test your exporter
+
+```sh
+npm install --save-dev 200ish@0.1.0
+```
 
 Copy the [SDK regression test](examples/export/export.test.mjs) or the [plain HTTP version](examples/rpc/export.test.mjs). Point your test client at the temporary URL, write the actual file and submit the keys read back from it.
 
@@ -95,7 +103,7 @@ node dist/cli.js check accounts.csv --column pubkey
 
 [CLI options and exit codes](docs/local.md#command-line) · [Check CSV in the browser](docs/playground.md#check-your-own-export)
 
-Choose **MCP** in the playground for setup commands and a task matched to your scenario. From a checkout with dependencies installed, run this first.
+Choose **MCP → Choose a task** in the playground for a prompt matched to your scenario. To check a source build after installing dependencies, run the following command.
 
 ```sh
 npm run mcp:check

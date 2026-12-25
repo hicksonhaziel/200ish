@@ -4,19 +4,21 @@
 
 ## One-command setup
 
-Use Node.js 22.13+, npm and the Codex CLI on Linux or macOS. Verify that `codex mcp list` works. For the release candidate, run this from the folder containing the trusted package archive.
+Use Node.js 22.13+, npm and the Codex CLI on Linux or macOS. Verify that `codex mcp list` works. Run this in your terminal.
 
 ```sh
-npx --yes ./200ish-0.1.0.tgz setup codex
+npx --yes 200ish@0.1.0 setup codex
 ```
-
-To create that archive from the [source](https://github.com/hicksonhaziel/200ish), run `npm ci` and `npm pack` in the checkout. Alternatively, run `npm run build:cli` followed by `node dist/cli.js setup codex` after installing dependencies.
 
 The command creates a dedicated directory under `~/.200ish`. It installs the server dependencies and Solami 0.1.56 with npm lifecycle scripts disabled. This needs registry access once. It starts the server over stdio, verifies six tools and runs the example. Only then does it call `codex mcp add` with absolute paths to Node and the installed CLI. Future chats can start the server independently of the npm cache or checkout. Setup never needs an RPC key.
 
 **Verify.** Run `codex mcp get twohundredish`, open a fresh Codex chat and [try the page 3 example](#first-five-minutes). If you already registered the server, setup preserves that entry, even if disabled.
 
 **Disconnect or upgrade.** Note the path from `codex mcp get twohundredish`. Run `codex mcp remove twohundredish`. For a managed install, remove only its corresponding `~/.200ish/codex-…` directory once old sessions have closed. Run setup again to install a newer version or refresh the Node path after moving Node. A checkout-based registration uses the source directory instead.
+
+### From a local archive
+
+From the [source checkout](https://github.com/hicksonhaziel/200ish), run `npm ci` and `npm pack`, then `npx --yes ./200ish-0.1.0.tgz setup codex`. This uses the same managed installation as the registry command. For a direct connection to a development checkout, use the manual steps below.
 
 ## Connect
 
@@ -69,9 +71,9 @@ Keep the client process and the project test on the same machine and network nam
 
 ## Choose an agent task
 
-Open **MCP** in the playground, then **3. Try it**. Pick **SDK example** to check the bundled client, **Saved trace** to review recorded evidence, or **My exporter** to test your own application. Copy the prompt into a connected agent. The browser supplies instructions and never changes your editor settings.
+Open **MCP** in the playground, then **2. Try it**. Pick **SDK example** to check the bundled client, **Saved trace** to review recorded evidence, or **My exporter** to test your own application. Copy the prompt into a connected agent. The browser supplies instructions and never changes your editor settings.
 
-<img src="images/agent.png" width="540" alt="Choose a client and copy its local MCP connection command">
+<img src="images/agent.png" width="540" alt="One-command Codex setup and expected SDK results">
 
 ## First five minutes
 

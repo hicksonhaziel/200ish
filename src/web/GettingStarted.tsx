@@ -7,7 +7,7 @@ import { moveInGroup } from './navigation'
 
 const clients = ['Codex', 'Claude Code', 'JSON'] as const
 const setups = {
-  Codex: 'codex mcp add twohundredish -- node "$PWD/dist/cli.js" mcp',
+  Codex: 'npx --yes 200ish@0.1.0 setup codex',
   'Claude Code': 'claude mcp add --scope user twohundredish -- node "$PWD/dist/cli.js" mcp',
   JSON: JSON.stringify(
     {
@@ -34,7 +34,7 @@ export function AgentSetup({ page }: { page: Page }) {
         aria-label="Agent setup"
         onKeyDown={moveInGroup}
       >
-        {['1. Build', '2. Connect', '3. Try it'].map((title, i) => (
+        {['1. Connect', '2. Try it'].map((title, i) => (
           <button key={title} aria-pressed={tab === i} onClick={() => setTab(i)}>
             {title}
           </button>
@@ -42,45 +42,6 @@ export function AgentSetup({ page }: { page: Page }) {
       </div>
       {tab === 0 ? (
         <div className="setup-step">
-          <h3>Check the server on your machine</h3>
-          <p>
-            Your agent starts 200ish locally over MCP. First, run a test with the Solami SDK. No
-            wallet, API key or live RPC required.
-          </p>
-          <div className="setup-switch" role="group" aria-label="Checkout" onKeyDown={moveInGroup}>
-            <button aria-pressed={!installed} onClick={() => setInstalled(false)}>
-              Fresh install
-            </button>
-            <button aria-pressed={installed} onClick={() => setInstalled(true)}>
-              Already cloned
-            </button>
-          </div>
-          <Snippet
-            key={String(installed)}
-            label="Copy setup commands"
-            text={
-              (installed ? '' : 'git clone ' + REPO + '.git &&\ncd 200ish &&\n') +
-              'npm ci && npm run mcp:check'
-            }
-          />
-          <p className="fine">
-            Use Node.js 22.13+ in a POSIX shell{installed ? ' from the 200ish root' : ''}. The check
-            starts a temporary server without changing your editor.
-          </p>
-          <div className="expected-results">
-            <span className="kicker">Expected output · SDK example</span>
-            <div>
-              <b>6 tools</b>
-              <span>→</span>
-              <b>2,000 missing</b>
-              <span>→</span>
-              <b>10,000 unique</b>
-            </div>
-          </div>
-        </div>
-      ) : tab === 1 ? (
-        <div className="setup-step">
-          <h3>Choose your client</h3>
           <div
             className="setup-switch"
             role="group"
@@ -93,28 +54,74 @@ export function AgentSetup({ page }: { page: Page }) {
               </button>
             ))}
           </div>
-          <p>
-            {client === 'JSON'
-              ? 'For clients that use mcpServers, replace the sample path with your absolute path. Merge this entry with any existing servers.'
-              : 'From the 200ish root, register the server for your user account. Keep this checkout in place.'}
-          </p>
-          <Snippet
-            scrollable
-            key={client}
-            label="Copy client configuration"
-            text={setups[client]}
-          />
-          <p className="fine">
-            {client === 'JSON' ? (
-              'Reload your client and look for twohundredish in the list of MCP tools.'
-            ) : (
-              <>
-                Start a fresh agent session. Use{' '}
-                <code>{client === 'Codex' ? 'codex' : 'claude'} mcp get twohundredish</code> to
-                check the saved command.
-              </>
-            )}
-          </p>
+          {client === 'Codex' ? (
+            <>
+              <h3>Connect Codex in one command</h3>
+              <p>
+                Run this in a terminal with Node.js 22.13+, npm and the Codex CLI on macOS or Linux.
+              </p>
+              <Snippet key={client} label="Copy Codex command" text={setups.Codex} />
+              <p className="fine">
+                Installs locally in <code>~/.200ish</code> and checks the Solami SDK before
+                registering <code>twohundredish</code>. Existing settings stay intact.
+              </p>
+              <div className="expected-results">
+                <span className="kicker">Expected result · SDK example</span>
+                <div>
+                  <b>6 tools</b>
+                  <span>→</span>
+                  <b>2,000 missing</b>
+                  <span>→</span>
+                  <b>10,000 unique</b>
+                </div>
+              </div>
+              <p>Open a fresh Codex chat, then choose a task to try.</p>
+            </>
+          ) : (
+            <>
+              <h3>Build the local server</h3>
+              <div
+                className="setup-switch"
+                role="group"
+                aria-label="Checkout"
+                onKeyDown={moveInGroup}
+              >
+                <button aria-pressed={!installed} onClick={() => setInstalled(false)}>
+                  Fresh install
+                </button>
+                <button aria-pressed={installed} onClick={() => setInstalled(true)}>
+                  Already cloned
+                </button>
+              </div>
+              <Snippet
+                key={String(installed)}
+                label="Copy setup commands"
+                text={
+                  (installed ? '' : 'git clone ' + REPO + '.git &&\ncd 200ish &&\n') +
+                  'npm ci && npm run mcp:check'
+                }
+              />
+              <p className="fine">
+                Use Node.js 22.13+ in a POSIX shell{installed ? ' from the 200ish root' : ''}. Keep
+                this checkout in place.
+              </p>
+              <p>
+                {client === 'JSON'
+                  ? 'Merge this entry into your MCP settings and replace the sample path with your absolute path.'
+                  : 'From the 200ish root, register the server for your user account.'}
+              </p>
+              <Snippet
+                scrollable
+                key={client}
+                label="Copy client configuration"
+                text={setups[client]}
+              />
+              <p className="fine">
+                Reload your client and look for <code>twohundredish</code> in the list of MCP
+                servers.
+              </p>
+            </>
+          )}
         </div>
       ) : (
         <div className="setup-step">
@@ -169,9 +176,9 @@ export function AgentSetup({ page }: { page: Page }) {
             Back
           </button>
         )}
-        {tab < 2 ? (
+        {tab === 0 ? (
           <button className="btn primary" onClick={() => setTab(tab + 1)}>
-            {tab === 0 ? 'Connect client' : 'Choose a task'}
+            Choose a task
             <ArrowRight />
           </button>
         ) : (

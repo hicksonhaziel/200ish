@@ -42,12 +42,12 @@ test('agent setup works offline with copyable commands and scenario-specific tas
     return page.evaluate(() => navigator.clipboard.readText())
   }
   await button(page, 'Connect agent').click()
+  expect(await copy('Copy Codex command')).toBe('npx --yes 200ish@0.1.0 setup codex')
+  await expect(page.getByText('10,000 unique', { exact: true })).toBeVisible()
+  await button(page, 'Claude Code').click()
   expect(await copy('Copy setup commands')).toContain('npm run mcp:check')
   await button(page, 'Already cloned').click()
   expect(await copy('Copy setup commands')).not.toContain('git clone')
-  await button(page, 'Connect client').click()
-  expect(await copy('Copy client configuration')).toContain('codex mcp add')
-  await button(page, 'Claude Code').click()
   expect(await copy('Copy client configuration')).toContain('claude mcp add --scope user')
   await button(page, 'JSON').click()
   expect(JSON.parse(await copy('Copy client configuration')).mcpServers.twohundredish.args[1]).toBe(
@@ -65,7 +65,7 @@ test('mobile onboarding is readable at 320px', async ({ page }) => {
   await page.goto('/')
   for (const [trigger, steps] of [
     ['Quick tour', ['Follow the retry', 'See the fix']],
-    ['MCP', ['Connect client', 'JSON', 'Choose a task', 'My exporter']],
+    ['MCP', ['Codex', 'Claude Code', 'JSON', 'Choose a task', 'My exporter']],
   ] as const) {
     await button(page, trigger).click()
     for (const action of steps) {

@@ -34,11 +34,13 @@ The second command intentionally fails. It restarts the SDK iterator after the f
 
 ## Install the helper in another project
 
-To use a local build, run `npm ci` and `npm pack` from the 200ish checkout. In your project, install the resulting archive as a development dependency.
+Install the test helper in the project that writes the export. Registering the MCP server and adding a test dependency are separate steps.
 
 ```sh
-npm install --save-dev /path/to/200ish/200ish-0.1.0.tgz
+npm install --save-dev 200ish@0.1.0
 ```
+
+For a local build, run `npm ci` and `npm pack` in the checkout, then use `npm install --save-dev /path/to/200ish/200ish-0.1.0.tgz` in your project.
 
 The package exposes ES modules and TypeScript declarations. In a test, create an isolated run with `openCase()` or join a run started by the CLI, lab or MCP using `attachCase(process.env.ISH_RPC_URL)`. This example uses the CSV your application actually saved.
 
