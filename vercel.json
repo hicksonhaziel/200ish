@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "trailingSlash": false,
   "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
   "buildCommand": "npm run build:web",
   "rewrites": [{ "source": "/playground", "destination": "/index.html" }],
