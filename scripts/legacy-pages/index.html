@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>200ish has moved</title>
+    <script>
+      // Older npm releases and shared runs still point to this site.
+      const route = location.pathname.endsWith('/200ish.html')
+        ? '/200ish.html'
+        : location.hash.startsWith('#v=') || location.pathname.endsWith('/playground')
+          ? '/playground'
+          : '/'
+      location.replace('https://200ish.vercel.app' + route + location.search + location.hash)
+    </script>
+  </head>
+  <body>
+    <a href="https://200ish.vercel.app/">Visit 200ish</a>
+  </body>
+</html>

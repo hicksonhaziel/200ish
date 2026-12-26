@@ -1,19 +1,6 @@
-name: Playground
+name: Redirect legacy playground links
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/pages.yml'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'index.html'
-      - 'public/**'
-      - 'src/**'
-      - 'scripts/standalone.mjs'
-      - 'package*.json'
-      - 'tsconfig*.json'
-      - 'vite.config.ts'
   workflow_dispatch:
 
 permissions:
@@ -30,15 +17,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run build:web
+      - name: Preserve links from the first npm release
+        run: |
+          mkdir legacy
+          cp scripts/legacy-pages/index.html legacy/index.html
+          cp legacy/index.html legacy/200ish.html
+          cp legacy/index.html legacy/404.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: web-dist
+          path: legacy
 
   deploy:
     if: github.ref == 'refs/heads/main'
