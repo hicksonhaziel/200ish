@@ -9,7 +9,6 @@ import {
   Download,
   FileCheck2,
   FileDown,
-  ListTree,
   RefreshCw,
   Terminal,
   X,
@@ -22,6 +21,7 @@ import { Counts } from './ExportFile'
 import { Comparison } from './Comparison'
 import { Requests } from './Requests'
 import { exampleFile, useLab } from './labClient'
+import { version, sdkVersion } from './package'
 import { Setup, strategies, type Plan } from './LabSetup'
 import { download, format, GUIDE, pad, scenarioLabel } from './model'
 
@@ -47,18 +47,18 @@ function Preview({ scenario, strategy }: Plan) {
         </div>
         <h3>
           {fault
-            ? 'HTTP 200, but page ' + scenario.page + ' fails.'
+            ? 'Page ' + scenario.page + ' returns a rate limit.'
             : 'Ten pages without a rate limit.'}
         </h3>
         <p>
           {fault
-            ? 'The local server returns RPC error −32005 ' +
+            ? 'The server sends HTTP 200 with RPC error −32005 ' +
               (scenario.fault === 'always' ? 'on every visit' : 'on the first visit') +
-              ' to that page. '
-            : 'The local server returns all ten pages. '}
+              '. '
+            : ''}
           {strategy === 'project'
-            ? 'Connect your exporter to see what makes it into the file.'
-            : 'Run the installed Solami SDK and check which accounts reach the CSV.'}
+            ? 'Check the IDs in your exporter’s file.'
+            : 'Run the SDK example to check the CSV.'}
         </p>
       </div>
       <div className="preview-foot">
@@ -74,7 +74,12 @@ function Preview({ scenario, strategy }: Plan) {
 function Project({ url }: { url: string }) {
   const env = 'ISH_RPC_URL=' + url
   const [cursor, setCursor] = useState(false)
-  const command = 'node --test examples/' + (cursor ? 'rpc' : 'export') + '/export.test.mjs'
+  const dir = decodeURIComponent(
+    document.querySelector<HTMLMetaElement>('meta[name="200ish-examples"]')!.content,
+  )
+  const file = (cursor ? 'rpc' : 'export') + '/export.test.mjs'
+  // Quote the absolute path for a POSIX shell, including embedded single quotes.
+  const command = "node --test '" + (dir + file).replaceAll("'", "'\\''") + "'"
   return (
     <section className="surface connect-project">
       <div className="section-head flex items-center justify-between">
@@ -86,8 +91,8 @@ function Project({ url }: { url: string }) {
       </div>
       <div className="connect-body">
         <p>
-          Prefix your own test with the environment variable below. To try a built-in test, copy its
-          command and run it in a second terminal from the 200ish folder.
+          Run the bundled example in a second terminal, or copy <code>ISH_RPC_URL</code> to prefix
+          your own test.
         </p>
         <div className="segment project-tests" role="group" aria-label="Example test">
           <button aria-pressed={!cursor} onClick={() => setCursor(false)}>
@@ -98,7 +103,7 @@ function Project({ url }: { url: string }) {
           </button>
         </div>
         <div className="command-preview">
-          <code>ISH_RPC_URL=•••• {command}</code>
+          <code>ISH_RPC_URL=•••• node --test …/{file}</code>
         </div>
         <div className="flex flex-wrap gap-3">
           <CopyButton
@@ -116,8 +121,8 @@ function Project({ url }: { url: string }) {
           </CopyButton>
         </div>
         <p className="fine">
-          The copied value includes a private loopback URL. Use the dummy token{' '}
-          <code>local-only</code>. The fixture closes on submission or after 10 idle minutes.
+          Keep the copied URL private. Use <code>local-only</code> as the token. The fixture expires
+          after 10 idle minutes.
         </p>
       </div>
     </section>
@@ -151,7 +156,7 @@ function statusText(result: LabResult) {
       format(out.firstRepeat.original) +
       '.' +
       (out.firstMissing
-        ? ' The first missing account is at fixture row ' + format(out.firstMissing) + '.'
+        ? ' First missing ID at fixture row ' + format(out.firstMissing) + '.'
         : '') +
       (out.unexpected ? ' ' + format(out.unexpected) + ' unexpected IDs.' : '')
     )
@@ -308,10 +313,7 @@ function Result({
       </section>
       <section className="surface lab-requests">
         <div className="section-head flex items-center justify-between">
-          <h2 className="flex items-center gap-2">
-            <ListTree />
-            Request history
-          </h2>
+          <h2 className="flex items-center gap-2">Request history</h2>
           <span className="count">
             {steps.length} {steps.length === 1 ? 'request' : 'requests'}
           </span>
@@ -391,12 +393,12 @@ export function Lab({ inspect }: { inspect: Inspect }) {
         <div>
           <h1>Local lab</h1>
           <p>
-            Solami SDK 0.1.56 <span className="slash">/</span> <code>{METHOD}</code>
+            Solami SDK {sdkVersion} <span className="slash">/</span> <code>{METHOD}</code>
           </p>
         </div>
         {client.data && !client.error && (
           <span className="local-status">
-            <span className="dot" /> Local server connected
+            <span className="dot" /> Connected
           </span>
         )}
       </div>
@@ -415,7 +417,7 @@ export function Lab({ inspect }: { inspect: Inspect }) {
         !client.error && <p role="status">Connecting to the local server…</p>
       )}
       <footer className="flex justify-between flex-wrap gap-3">
-        <span>Only synthetic accounts. The last two runs stay in memory until the lab closes.</span>
+        <span>200ish v{version} · Last two runs kept in memory</span>
         <a className="quiet" href={GUIDE + 'local.md'} target="_blank" rel="noreferrer">
           Test your exporter <ArrowUpRight />
         </a>

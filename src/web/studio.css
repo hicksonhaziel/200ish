@@ -80,21 +80,10 @@ h2 {
     width: 100%;
     margin: 0;
   }
-  .masthead nav::before,
-  .masthead .head-actions::before {
-    content: 'Workspace';
-    font: 500 10.5px var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin: 0 0 7px 11px;
-    color: #5b6a84;
-  }
   .masthead .head-actions {
     margin-top: auto;
-    padding-top: 28px;
-  }
-  .masthead .head-actions::before {
-    content: 'Resources';
+    padding-top: 16px;
+    border-top: 1px solid var(--line-light);
   }
   .masthead .topbar :is(.nav-item, .quiet) {
     display: flex;
@@ -185,10 +174,6 @@ h2 {
   }
   .content > .bottom-row {
     margin-top: 12px;
-  }
-  .content > .handoff {
-    margin-block: 14px;
-    padding-block: 18px;
   }
   .intro .title-row h1 {
     font-size: clamp(29px, 2.3vw, 38px);
@@ -410,10 +395,6 @@ h2 {
 .preview-inspector .status-line span.rpc-error {
   color: #ff9dbc;
   background: #40223f;
-}
-.handoff {
-  background: linear-gradient(98deg, #eef4ff, #fff);
-  border-color: #d2dff6;
 }
 .csv-start .drop-area {
   background: linear-gradient(160deg, #f5f9ff, #ebf1ff);

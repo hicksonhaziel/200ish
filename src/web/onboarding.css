@@ -1,6 +1,4 @@
 .tour-trigger,
-.handoff,
-.handoff > div:last-child,
 .guide-actions,
 .setup-switch,
 .expected-results > div,
@@ -33,26 +31,6 @@
 .tour-trigger:hover {
   background: var(--red-soft);
   border-color: #f8acc4;
-}
-.handoff {
-  justify-content: space-between;
-  margin: 0 0 22px;
-  background:
-    linear-gradient(100deg, #fff 42%, #ffffffb8 72%),
-    radial-gradient(#bdbfb6 1px, transparent 1px) 0 0/10px 10px;
-  padding: 22px var(--gutter);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  gap: 20px;
-}
-.handoff h2 {
-  font-size: 17px;
-  letter-spacing: -0.52px;
-}
-.handoff p {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 4px;
 }
 .guide-actions,
 .tour-progress,
@@ -240,13 +218,6 @@
   font-size: 13px;
 }
 @media (max-width: 800px) {
-  .handoff {
-    display: grid;
-    gap: 12px;
-  }
-  .handoff > div:last-child {
-    flex-wrap: wrap;
-  }
   .tour-trigger {
     gap: 5px;
     padding-inline: 7px;
@@ -260,7 +231,6 @@
     height: 30px;
     font-size: 11px;
   }
-  .handoff .btn,
   .guide-actions .btn {
     font-size: 12px;
     padding-inline: 10px;
@@ -321,10 +291,6 @@
   }
   .tour-progress button {
     font-size: 10px;
-  }
-  .handoff .btn {
-    flex: 1;
-    padding-inline: 5px;
   }
   .guide-actions .btn {
     padding-inline: 6px;

@@ -1,4 +1,7 @@
 import { spawn, execFile } from 'node:child_process'
+import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { version } from './release'
 import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
@@ -72,6 +75,7 @@ test('run the SDK, inspect the actual CSV and compare the same requests after a 
 }) => {
   expect(page.url()).toBe(lab.url + '/')
   await expect(page.getByRole('heading', { name: 'Planned scan' })).toBeVisible()
+  await expect(page.locator('.lab footer')).toContainText('200ish v' + version)
   await accessible(page)
   await fits(page)
   await button(page, 'Run example').click()
@@ -126,14 +130,17 @@ test('a second project process uses the temporary fixture and the browser sees i
   await fits(page)
   await button(page, 'Copy test command').click()
   const command = await page.evaluate(() => navigator.clipboard.readText())
-  expect(command).toMatch(
-    /^ISH_RPC_URL=http:\/\/127\.0\.0\.1:\d+\/[a-f0-9]{32}\/sol node --test examples\/export\/export.test.mjs$/,
-  )
-  const rpc = command.split(' ')[0]!.slice('ISH_RPC_URL='.length)
-  await promisify(execFile)(process.execPath, ['--test', 'examples/export/export.test.mjs'], {
-    timeout: 18000,
-    env: { ...process.env, ISH_RPC_URL: rpc },
-  })
+  async function runCopied(text: string, strategy: 'export' | 'rpc') {
+    const rpc = text.split(' ')[0]!.slice('ISH_RPC_URL='.length)
+    expect(rpc).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/[a-f0-9]{32}\/sol$/)
+    const file = resolve('examples', strategy, 'export.test.mjs')
+    const quoted = "'" + file.replaceAll("'", "'\\''") + "'"
+    expect(text).toBe('ISH_RPC_URL=' + rpc + ' node --test ' + quoted)
+    // Developers may launch the lab with npx and run its command anywhere.
+    await promisify(execFile)('/bin/sh', ['-c', text], { cwd: tmpdir(), timeout: 18000 })
+    return rpc
+  }
+  const rpc = await runCopied(command, 'export')
   await expect(page.locator('.result-card .badge')).toHaveText('Passed')
   await expect(page.locator('.visit-grid button')).toHaveCount(17)
   await expect(button(page, 'Copy ISH_RPC_URL')).toHaveCount(0)
@@ -143,13 +150,8 @@ test('a second project process uses the temporary fixture and the browser sees i
   await button(page, 'HTTP cursor retry').click()
   await button(page, 'Copy test command').click()
   const retry = await page.evaluate(() => navigator.clipboard.readText())
-  expect(retry).toContain('node --test examples/rpc/export.test.mjs')
-  const rpc2 = retry.split(' ')[0]!.slice('ISH_RPC_URL='.length)
+  const rpc2 = await runCopied(retry, 'rpc')
   expect(rpc2).not.toBe(rpc)
-  await promisify(execFile)(process.execPath, ['--test', 'examples/rpc/export.test.mjs'], {
-    timeout: 18000,
-    env: { ...process.env, ISH_RPC_URL: rpc2 },
-  })
   await expect(page.locator('.result-card .badge')).toHaveText('Passed')
   await expect(page.locator('.visit-grid button')).toHaveCount(11)
   await button(page, 'Compare runs').click()

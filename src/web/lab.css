@@ -75,7 +75,7 @@
   background: var(--quiet);
   border-radius: 9px;
   padding: 3px;
-  border: 1px solid #e9e9e3;
+  border: 1px solid var(--line-light);
 }
 .segment button {
   display: flex;
@@ -97,7 +97,7 @@
 .segment button[aria-pressed='true'] {
   background: #fff;
   color: var(--ink);
-  border-color: #dedfd6;
+  border-color: var(--line);
   box-shadow: 0 1px 2px #2324200f;
 }
 .segment button .lucide {
@@ -114,7 +114,7 @@
   width: 100%;
   height: 41px;
   padding: 0 36px 0 12px;
-  border: 1px solid #d8dad1;
+  border: 1px solid #d4ddec;
   border-radius: 7px;
   box-shadow: 0 1px 2px #24252208;
   background: #fff;
@@ -125,7 +125,7 @@
   cursor: default;
 }
 .setup-select select:hover:not(:disabled) {
-  border-color: #acafa6;
+  border-color: #9eaec4;
 }
 .setup-select .lucide {
   position: absolute;
@@ -158,7 +158,7 @@
 .preview-pages i {
   display: grid;
   place-items: center;
-  color: #83877d;
+  color: #8aabed;
   aspect-ratio: 1;
   background-image: radial-gradient(circle, currentColor 44%, transparent 48%);
   background-size: 12.5% 12.5%;
@@ -209,7 +209,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #96978e;
+  background: #96a7bf;
 }
 .project-tests {
   width: min(100%, 330px);

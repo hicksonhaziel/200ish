@@ -1,3 +1,4 @@
+import { version } from './release'
 import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
@@ -16,7 +17,7 @@ test('the laptop and full workspace agree, including a late failure', async ({ p
   await checkAccessibility(page)
   await page.getByRole('button', { name: /Copy install command/ }).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'npm install -D 200ish@0.1.0',
+    `npm install -D 200ish@${version}`,
   )
   const fault = page.getByLabel('Preview failure page')
   await fault.selectOption('7')

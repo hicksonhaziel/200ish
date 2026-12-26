@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { Columns2, FileJson, Upload, ArrowRight } from 'lucide-react'
-import { LocalSetup, sdk } from './LocalSetup'
+import { sdk } from './package'
+import { LocalSetup } from './LocalSetup'
 import { Requests } from './Requests'
 import { Comparison } from './Comparison'
 import { assess, compare, type Trace } from '../core/report'

@@ -38,7 +38,7 @@ try {
   await page.addStyleTag({
     content: `
     .site-head {justify-content:center;height:84px}
-    .site-head nav,.site-head .site-links,.hero-actions,.release-link {display:none}
+    .site-head nav,.site-head .site-links,.hero-actions {display:none}
     .hero-copy {padding:0}
     .hero-copy h1 {font-size:72px;margin-top:0}
     .hero-copy p {font-size:20px;margin-top:14px}

@@ -8,7 +8,6 @@ import {
   Check,
   CodeXml,
   ChevronDown,
-  ChevronRight,
   Copy,
   Expand,
   FileSpreadsheet,
@@ -23,7 +22,8 @@ import {
 import { BrandIcon, Logo } from './Brand'
 import { CopyButton, Modal } from './components'
 import { AgentSetup } from './GettingStarted'
-import { LocalSetup, install } from './LocalSetup'
+import { install, version } from './package'
+import { LocalSetup } from './LocalSetup'
 import { RequestInfo } from './Inspector'
 import { createView, format, GUIDE, pad, REPO, type Page, type View } from './model'
 import { failurePages, PAGE_SIZE } from '../core/fixture'
@@ -283,15 +283,12 @@ export function Landing() {
             </div>
           </header>
           <div className="hero-copy">
-            <a className="release-link" href={npm} target="_blank" rel="noreferrer">
-              <span>v0.1.0</span> Available on npm <ChevronRight />
-            </a>
             <h1>
               Catch what <span>200 OK</span> hides.
             </h1>
             <p>
-              Simulate Solami RPC rate limits and find missing or duplicate accounts in your
-              exports. No API key required.
+              Find missing and duplicate accounts after a Solami RPC rate limit. Try it here without
+              an API key.
             </p>
             <div className="hero-actions">
               <a href={link} className="launch">
@@ -329,8 +326,8 @@ export function Landing() {
               Only {format(counts.unique)} accounts.
             </h2>
             <p>
-              See how an export can pass a row count check and still lose data. The browser uses
-              10,000 synthetic accounts.
+              Counting rows misses the duplicates. Compare the exported IDs with the 10,000
+              synthetic accounts in the test.
             </p>
             <a className="text-link" href={'/playground#v=1&page=' + page + '&policy=keep'}>
               Inspect the failed run <ArrowRight />
@@ -382,8 +379,8 @@ export function Landing() {
               <CodeXml />
               Integrations
             </span>
-            <h2>Reproduce it in your project.</h2>
-            <p>Run a test yourself or connect an agent. The fixture runs on your machine.</p>
+            <h2>Run it locally.</h2>
+            <p>Download a Node.js test or connect your coding agent.</p>
             <div className="integration-list">
               {integrations.map((name) => (
                 <button key={name} onClick={() => open(name)}>
@@ -412,7 +409,7 @@ export function Landing() {
           Docs
         </a>
         <a href={npm}>
-          npm <ArrowUpRight />
+          npm v{version} <ArrowUpRight />
         </a>
         <a href={REPO}>
           GitHub <ArrowUpRight />

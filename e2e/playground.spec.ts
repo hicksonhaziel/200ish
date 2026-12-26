@@ -149,7 +149,7 @@ test('keyboard and accessibility checks cover opening, debugging, fixing and imp
   await accessible(page)
   await button(page, 'Discard partial rows').click()
   await accessible(page)
-  for (const trigger of ['MCP', 'Local CLI', 'How it works', 'Import trace']) {
+  for (const trigger of ['MCP', 'Local CLI', 'Quick tour', 'Import trace']) {
     await button(page, trigger).press('Enter')
     await expect(page.getByRole('dialog')).toBeVisible()
     await accessible(page)

@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowUpRight,
   Bot,
   ChevronDown,
-  CircleHelp,
   Compass,
-  Terminal,
-  Cable,
   FileDown,
   Link2,
   Pause,
@@ -31,7 +27,6 @@ import {
   createView,
   download,
   format,
-  GUIDE,
   initial,
   readLink,
   shareLink,
@@ -362,7 +357,7 @@ export function App() {
           <div className="bottom-row flex items-center justify-between gap-3">
             <div className="sim-note">
               <span className="dot" />
-              Simulated in browser <span>·</span> 10,000 synthetic accounts
+              10,000 synthetic accounts
             </div>
             <div className="flex items-center gap-4">
               <button
@@ -383,37 +378,12 @@ export function App() {
                 <Bot />
                 Copy agent task
               </CopyButton>
+              <button className="quiet" onClick={() => choose(initial)}>
+                <RotateCcw />
+                Reset
+              </button>
             </div>
           </div>
-          <section className="handoff" aria-label="Test your code">
-            <div>
-              <h2>Try this failure in your project</h2>
-              <p>Run the real SDK or give your agent a test for page {page}. No API key needed.</p>
-            </div>
-            <div>
-              <button className="btn secondary" onClick={hasLab ? goLab : () => open('local')}>
-                <Terminal />
-                {hasLab ? 'Open lab' : 'Run locally'}
-              </button>
-              <button className="btn primary" onClick={() => open('mcp')}>
-                <Cable />
-                Connect agent
-              </button>
-            </div>
-          </section>
-          <footer className="flex items-center justify-between gap-3">
-            <button className="quiet" onClick={() => open('help')}>
-              <CircleHelp />
-              How it works
-            </button>
-            <button className="quiet" onClick={() => choose(initial)}>
-              <RotateCcw />
-              Reset
-            </button>
-            <a className="quiet" target="_blank" rel="noreferrer" href={GUIDE + 'local.md'}>
-              Documentation <ArrowUpRight />
-            </a>
-          </footer>
         </main>
       )}
       <Panels

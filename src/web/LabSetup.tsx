@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, Play, Square, SlidersHorizontal, Terminal, FlaskConical } from 'lucide-react'
+import { ChevronDown, Play, Square, Terminal, FlaskConical } from 'lucide-react'
 import { failurePages, type Scenario } from '../core/fixture'
 import type { Strategy } from '../core/lab'
 
@@ -13,12 +13,11 @@ export const strategies = {
 
 export type Plan = { strategy: Strategy; scenario: Scenario }
 const notes = {
-  keep: 'Restart from page 1 with the old rows still in memory. Write the first 10,000 rows.',
-  discard: 'Clear the incomplete export before restarting from page 1.',
-  append: 'Keep the partial rows, restart from page 1 and write everything received.',
+  keep: 'Restart at page 1. Earlier rows still count toward the limit.',
+  discard: 'Clear the file and restart at page 1.',
+  append: 'Append every page from a second scan.',
   stop: 'Finish without writing a file if any page fails.',
-  project:
-    'Start a temporary RPC for your test. Run the test in a second terminal and submit its final IDs.',
+  project: 'Connect your test in a second terminal.',
 }
 const faults = {
   once: 'Rate limit once',
@@ -50,10 +49,7 @@ export function Setup({
   return (
     <section className="surface setup">
       <div className="section-head flex items-center">
-        <h2 className="flex items-center gap-2">
-          <SlidersHorizontal />
-          Test settings
-        </h2>
+        <h2 className="flex items-center gap-2">Test settings</h2>
       </div>
       <div className="setup-inner">
         <fieldset disabled={locked}>
@@ -138,7 +134,7 @@ export function Setup({
           )}
           <p>
             {scenario.fault === 'none' && !external
-              ? 'The control run fetches all ten pages with no interruption.'
+              ? 'Fetch all ten pages in one pass.'
               : notes[strategy]}
           </p>
         </div>

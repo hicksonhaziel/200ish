@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
@@ -44,8 +45,18 @@ type Begin = Extract<LabAction, { action: 'begin' }>
 export async function openLab(options: { html?: string; idleMs?: number } = {}) {
   const nonce = randomBytes(24).toString('hex')
   const scriptNonce = randomBytes(24).toString('base64')
+  // npx runs from a cache, independently of the caller’s working directory.
+  // Supply the installed examples directory only to this loopback page.
+  const examples = encodeURIComponent(fileURLToPath(new URL('../../examples/', import.meta.url)))
   const html = (options.html ?? (await pageHtml()))
-    .replace('</head>', '<meta name="200ish-lab" content="' + nonce + '"></head>')
+    .replace(
+      '</head>',
+      '<meta name="200ish-lab" content="' +
+        nonce +
+        '"><meta name="200ish-examples" content="' +
+        examples +
+        '"></head>',
+    )
     .replace('<script type="module">', '<script nonce="' + scriptNonce + '" type="module">')
   let current: LabResult | null = null
   let previous: LabResult | null = null

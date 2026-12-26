@@ -5,7 +5,8 @@ import type { Disposition } from '../core/replay'
 import { type View, type Policy, format, pad, createView } from './model'
 import { moveInGroup } from './navigation'
 import { Modal, Snippet } from './components'
-import { install, TestDownload } from './LocalSetup'
+import { install } from './package'
+import { TestDownload } from './LocalSetup'
 import { simulate } from '../core/simulate'
 
 type Props = { view: View; policy: Policy; toggle: () => void; compare: () => void }

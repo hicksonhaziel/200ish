@@ -1,3 +1,4 @@
+import { version } from './release'
 import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 import { pathToFileURL } from 'node:url'
@@ -41,17 +42,17 @@ test('agent setup works offline with copyable commands and scenario-specific tas
     await expect(page.getByRole('button', { name: 'Copied · ' + label })).toBeVisible()
     return page.evaluate(() => navigator.clipboard.readText())
   }
-  await button(page, 'Connect agent').click()
-  expect(await copy('Copy Codex command')).toBe('npx --yes 200ish@0.1.0 setup codex')
+  await button(page, 'MCP').click()
+  expect(await copy('Copy Codex command')).toBe(`npx --yes 200ish@${version} setup codex`)
   await expect(page.getByText('10,000 unique', { exact: true })).toBeVisible()
   await button(page, 'Claude Code').click()
   expect(await copy('Copy Claude Code command')).toBe(
-    'claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp',
+    `claude mcp add --scope user twohundredish -- npx --yes -p 200ish@${version} -p solami@0.1.56 200ish mcp`,
   )
   await button(page, 'JSON').click()
   const config = JSON.parse(await copy('Copy MCP JSON')).mcpServers.twohundredish
   expect([config.command, ...config.args].join(' ')).toBe(
-    'npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp',
+    `npx --yes -p 200ish@${version} -p solami@0.1.56 200ish mcp`,
   )
   await button(page, 'Claude Code').click()
   await button(page, 'Build from source').click()

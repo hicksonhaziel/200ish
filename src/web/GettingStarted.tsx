@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, FileJson, RotateCcw, X } from 'lucide-react'
 import { agentTask, exampleTask, reviewTask } from '../core/agent'
 import { createView, format, GUIDE, pad, REPO, shorten, type Page } from './model'
-import { sdk } from './LocalSetup'
+import { sdk, packageName } from './package'
 import { BrandIcon } from './Brand'
 import { Snippet } from './components'
 import { moveInGroup } from './navigation'
@@ -19,7 +19,7 @@ const quick = {
   ),
 }
 const setups = {
-  Codex: 'npx --yes 200ish@0.1.0 setup codex',
+  Codex: 'npx --yes ' + packageName + ' setup codex',
   'Claude Code': register + 'node "$PWD/dist/cli.js" mcp',
   JSON: JSON.stringify(
     {
@@ -77,7 +77,7 @@ export function AgentSetup({
           </div>
           {client === 'Codex' ? (
             <>
-              <h3>Connect Codex in one command</h3>
+              <h3>Add 200ish to Codex</h3>
               <p>
                 Run this in a terminal with Node.js 22.13+, npm and the Codex CLI on macOS or Linux.
               </p>
@@ -101,9 +101,7 @@ export function AgentSetup({
           ) : !source ? (
             <>
               <h3>
-                {client === 'Claude Code'
-                  ? 'Connect Claude Code in one command'
-                  : 'Add a local MCP server'}
+                {client === 'Claude Code' ? 'Add 200ish to Claude Code' : 'Add a local MCP server'}
               </h3>
               <p>
                 {client === 'Claude Code'

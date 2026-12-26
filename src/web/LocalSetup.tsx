@@ -1,3 +1,4 @@
+import { install, packageName, sdk } from './package'
 import { useState } from 'react'
 import { ArrowUpRight, Download, FileCode2, FlaskConical, Terminal } from 'lucide-react'
 import { Snippet } from './components'
@@ -7,8 +8,6 @@ import { moveInGroup } from './navigation'
 
 const methods = ['Node.js test', 'Local lab', 'CLI'] as const
 const icons = [FileCode2, FlaskConical, Terminal] as const
-export const install = 'npm install -D 200ish@0.1.0'
-export const sdk = 'npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish'
 
 export function TestDownload({ page }: { page: Page }) {
   const file = testFile.replace('const faultPage = 7', 'const faultPage = ' + page)
@@ -92,7 +91,9 @@ export function LocalSetup({ page }: { page: Page }) {
             <h3>Test your own client</h3>
             <Snippet
               label="Copy server command"
-              text={'npx --yes 200ish@0.1.0 serve --page ' + page + ' --trace run.trace.json'}
+              text={
+                'npx --yes ' + packageName + ' serve --page ' + page + ' --trace run.trace.json'
+              }
             />
             <p>
               Use the printed URL as <code>ISH_RPC_URL</code> in your test. Submit the exported IDs,

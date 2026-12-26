@@ -1005,7 +1005,7 @@ kbd,
   font-size: 12px;
 }
 .sim-note .dot {
-  background: #81867b;
+  background: #667792;
   width: 6px;
   height: 6px;
 }
@@ -1712,6 +1712,8 @@ body:has(dialog[open]) {
     width: 100%;
   }
   .bottom-row > div:nth-child(2) {
+    flex-wrap: wrap;
+    gap: 4px 10px;
     justify-content: space-between;
   }
   footer {

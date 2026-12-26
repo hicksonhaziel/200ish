@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
@@ -8,6 +9,7 @@ import { registerContext } from './context.js'
 import { captureExample } from '../node/example.js'
 import { IDLE_MS, openCase, type LocalRun } from '../node/server.js'
 
+const { version } = createRequire(import.meta.url)('../../package.json') as { version: string }
 const runId = z.uuid()
 const oneRun = z.strictObject({ runId })
 const page = scenarioSchema.shape.page.default(3)
@@ -46,7 +48,7 @@ async function reference(config: Scenario) {
 }
 
 export async function startMcp() {
-  const server = new McpServer({ name: '200ish', version: '0.1.0' })
+  const server = new McpServer({ name: '200ish', version })
   const runs = new Map<string, LocalRun>()
   registerContext(server, runs)
   let pending = 0
