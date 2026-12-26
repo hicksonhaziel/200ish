@@ -1,10 +1,18 @@
 # Inspect a broken export
 
-For a quick look, [download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html`. The file includes the fonts, simulation and inspector. No server is needed. Use **Import trace** to open `before.trace.json` and `after.trace.json`, captured from the two local SDK 0.1.56 examples.
+On the [200ish home page](https://200ish.vercel.app/), try **Apply fix** inside the laptop. The rate limit stays in the timeline. The missing count drops to zero because the exporter clears the old rows before the second attempt. Choose page 2, 3 or 7, then select **Open playground** to carry that scenario into the [full workspace](https://200ish.vercel.app/playground).
 
-Open [200ish on GitHub Pages](https://hicksonhaziel.github.io/200ish/). The hosted playground runs entirely in the browser. Files you select stay on your device. The local lab and MCP server run separately on your machine.
+The simulation runs in the browser. Files stay on your device. On wider screens **Focus view** hides the sidebar. Press Escape to bring it back. The local lab and MCP server run separately on your machine.
+
+To use the workspace offline, [download the ZIP](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip), extract it and open `200ish.html`. The file includes the fonts, simulation and inspector. Use **Import trace** to open `before.trace.json` and `after.trace.json`, captured from the two local SDK 0.1.56 examples.
 
 To run from source, start from the checkout with `npm ci` and `npm run dev`. Open the local address Vite prints. Every simulation runs in your browser with a fixed set of synthetic account IDs. The browser never asks for an RPC key or makes a blockchain request.
+
+## Use this scenario in a project
+
+- **Local CLI → Node.js test** downloads a test for your chosen page. Follow the [local test guide](local.md#download-a-test-for-your-scenario) to connect your exporter.
+- **Local CLI → Local lab** starts with the command for the interactive SDK example. The **CLI** tab includes a command to start a separate fixture for your project.
+- **MCP** has setup commands for Codex and Claude Code, plus JSON for other clients. Select **Choose a task** for a prompt matched to the current failure page.
 
 ## Start with Quick tour
 
@@ -31,6 +39,8 @@ Hover a request or focus it with the keyboard to highlight its rows without chan
 ## See where each page went
 
 **Compare exports** opens both restart strategies side by side for the same scan. The top cell of each pair shows the file that kept its partial rows. The bottom shows the file that cleared them. Select any pair to see the exact row positions in each file. **Inspect request** takes you back to the JSON for that page.
+
+Expand **Retry just page 7** in the [page 7 comparison](https://200ish.vercel.app/playground#v=1&page=7&policy=keep) after choosing **Compare exports**. With direct JSON-RPC you can keep the same cursor on failure. A one-time retry uses 11 requests instead of 17. Download that strategy as a runnable Node.js test. The test includes one fixed delay for this synthetic case. Follow the provider’s current backoff guidance for real traffic.
 
 <img src="images/restart.png" width="550" alt="Two restart strategies show the first two pages repeated and pages 9 and 10 cut off in the capped file">
 

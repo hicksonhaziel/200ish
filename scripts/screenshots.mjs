@@ -27,9 +27,34 @@ try {
     else await page.screenshot({ ...options, fullPage: true })
     console.log(options.path)
   }
-  await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/')
+  const origin = 'http://127.0.0.1:' + server.httpServer.address().port
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await page.goto(origin)
+  await page.getByText('Apply fix').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.summit').screenshot({ path: dir + '/home.jpg', quality: 90 })
+  // Use the live preview itself for the link unfurl, keeping its text legible at thumbnail size.
+  await page.setViewportSize({ width: 1200, height: 630 })
+  await page.addStyleTag({
+    content: `
+    .site-head {justify-content:center;height:84px}
+    .site-head nav,.site-head .site-links,.hero-actions,.release-link {display:none}
+    .hero-copy {padding:0}
+    .hero-copy h1 {font-size:72px;margin-top:0}
+    .hero-copy p {font-size:20px;margin-top:14px}
+    .laptop {width:720px;margin-top:36px}
+    .range {height:96%;top:-4%}
+  `,
+  })
+  await page.screenshot({ path: 'public/social.jpg', quality: 92, scale: 'css' })
+  await page.setViewportSize({ width: 1366, height: 1160 })
+  await page.goto(origin + '/playground')
   await page.getByRole('heading', { name: 'Account export' }).waitFor()
   await capture('playground')
+  await page.setViewportSize({ width: 1366, height: 828 })
+  await click('Local CLI')
+  await capture('local-setup', 'dialog')
+  await page.keyboard.press('Escape')
   await click('Quick tour')
   await click('Follow the retry')
   await capture('tour', 'dialog')

@@ -40,3 +40,9 @@ The [lab controller](../src/node/lab.ts) and the fixture listen on separate ephe
 ## What the evidence proves
 
 [Assessment](../src/core/report.ts) requires the fault when configured, a terminal page and exactly one copy of each expected ID. A set in a different order can pass. A valid file without a request history establishes only coverage. A valid trace establishes only that its fields and transitions are consistent. For a regression test, parse the exact artifact your application produced and assert that result against a fresh fixture.
+
+## Web distribution
+
+[Vercel](https://200ish.vercel.app/) builds the static site with `npm run build:web` and serves `web-dist`. The root loads the interactive introduction. The [playground](https://200ish.vercel.app/playground) route loads the workspace. Shared runs store the version, page and retry policy in the URL fragment. The old GitHub Pages address serves only a redirect, preserving links embedded in the first npm release. If the destination changes, update [the redirect](../scripts/legacy-pages/index.html) and run the **Redirect legacy playground links** workflow after verifying the new deployment.
+
+The website does not host the fixture, MCP server or local lab. The offline HTML, ZIP and packaged lab enter the workspace directly and use embedded fonts and icons. Run `npm run kit` after changing the workspace. Run `npm run screenshots` to refresh the guides and the social preview before rebuilding the site.

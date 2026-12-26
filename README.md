@@ -4,7 +4,20 @@
 
 200ish tests what happens to a Solami account export when a page fails mid-scan. Follow the retry in your browser, then run the same failure against your own code and check the IDs in the file it wrote.
 
-[**Open the playground**](https://hicksonhaziel.github.io/200ish/)　·　[Offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip)　·　[Local lab](#run-the-local-lab)　·　[Project test](docs/local.md#install-the-helper-in-another-project)　·　[MCP](docs/mcp.md)
+[**Open the playground**](https://200ish.vercel.app/playground)　·　[Offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip)　·　[Local lab](#run-the-local-lab)　·　[Project test](docs/local.md#install-the-helper-in-another-project)　·　[MCP](docs/mcp.md)
+
+[![Try a rate limit on page three in the interactive laptop preview](https://raw.githubusercontent.com/hicksonhaziel/200ish/main/docs/images/home.jpg)](https://200ish.vercel.app/)
+
+## Start with your own test
+
+Choose a failure page in the [playground](https://200ish.vercel.app/playground), then **Local CLI → Download test**. Save the file in the root of a Node.js 22.13+ project. With the default page 3, run these commands.
+
+```sh
+npm install -D 200ish@0.1.0
+node --test 200ish-page-3.test.mjs
+```
+
+The test starts a loopback fixture, retries a failed cursor once and checks the public keys read back from disk. Expect 11 requests and 10,000 distinct IDs. Replace `writeAccounts` with your exporter to test your own code. [Integration guide →](docs/local.md#download-a-test-for-your-scenario)
 
 ## Connect Codex
 
@@ -22,13 +35,23 @@ Open a fresh Codex chat and try this.
 
 Expect **2,000 missing accounts** before the fix and **10,000 unique accounts** afterwards. This example uses synthetic accounts. To check your own code, [connect an exporter test](docs/local.md#plug-in-your-code).
 
-[Verify or disconnect](docs/mcp.md#one-command-setup) · [Claude Code and other MCP clients](docs/mcp.md#connect)
+[Verify or disconnect Codex](docs/mcp.md#one-command-setup)
 
-[![The inspector shows HTTP 200 with RPC error -32005. Two orange blocks mark 2,000 repeated rows in the CSV.](docs/images/playground.png)](docs/playground.md)
+## Connect Claude Code
+
+Run this once to make the local server available across projects.
+
+```sh
+claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp
+```
+
+Check with `claude mcp get twohundredish`, start a fresh session and try the same page 3 prompt. [Other MCP clients and removal instructions →](docs/mcp.md#claude-code-and-other-clients)
+
+[![The inspector shows HTTP 200 with RPC error -32005. Two pink blocks mark 2,000 repeated rows in the CSV.](docs/images/playground.png)](docs/playground.md)
 
 ## Follow one account
 
-Open the [live playground](https://hicksonhaziel.github.io/200ish/) or extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. The downloaded kit works offline without installation or keys. Start with **Quick tour** to see how a full CSV can still be missing accounts.
+Open the [live playground](https://200ish.vercel.app/playground) or extract the [offline kit](https://github.com/hicksonhaziel/200ish/raw/refs/heads/main/docs/200ish.zip) and open **200ish.html**. The downloaded kit works offline without installation or keys. Start with **Quick tour** to see how a full CSV can still be missing accounts.
 
 1. **Select the red 03.** The server replied HTTP 200. The JSON inside says `Rate limited`. The SDK stops after 2,000 accounts.
 2. **Find first repeat.** The sample exporter restarts at page one and keeps its old rows. The very same public key appears in rows **1** and **2,001**.
@@ -41,7 +64,13 @@ Try **By page** to see gaps, or pause **Replay** and step through the second att
 
 ## Run the local lab
 
-Use Node.js 22.13 or newer.
+Run the published lab with Node.js 22.13+ and npm.
+
+```sh
+npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish lab
+```
+
+The lab UI ships inside the package. For the redesigned workspace in this repository, use the source build.
 
 ```sh
 git clone https://github.com/hicksonhaziel/200ish.git
@@ -141,4 +170,4 @@ The SDK can emit a Node `punycode` deprecation warning on stderr. See the [depen
 
 ## License
 
-Copyright 2026 Haze (@hicksonbuilds). 200ish is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Bundled third-party code and fonts retain their respective licenses.
+Copyright 2026 Haze (@hicksonbuilds). 200ish is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Bundled code and fonts retain their respective licenses. The Codex, Claude Code and MCP marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](src/web/marks/LICENSE). The GitHub mark comes from [Simple Icons](https://simpleicons.org/).

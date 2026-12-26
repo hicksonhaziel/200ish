@@ -20,7 +20,35 @@ The command creates a dedicated directory under `~/.200ish`. It installs the ser
 
 From the [source checkout](https://github.com/hicksonhaziel/200ish), run `npm ci` and `npm pack`, then `npx --yes ./200ish-0.1.0.tgz setup codex`. This uses the same managed installation as the registry command. For a direct connection to a development checkout, use the manual steps below.
 
+## Claude Code and other clients
+
+With Node.js 22.13+, npm and [Claude Code](https://code.claude.com/docs/en/mcp), register a local server at user scope and check its status.
+
+```sh
+claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp
+claude mcp get twohundredish
+```
+
+The first launch needs npm registry access. Expect **Connected**. Start a fresh Claude Code session and try the [page 3 example](#first-five-minutes). Remove with `claude mcp remove --scope user twohundredish`.
+
+Other clients that accept `mcpServers` can use the same server process. Merge this entry into your settings and restart your client. Your client must be able to launch `npx`.
+
+```json
+{
+  "mcpServers": {
+    "twohundredish": {
+      "command": "npx",
+      "args": ["--yes", "-p", "200ish@0.1.0", "-p", "solami@0.1.56", "200ish", "mcp"]
+    }
+  }
+}
+```
+
+The [integration menu](https://200ish.vercel.app/#integrate) also provides copyable commands and prompts for the chosen failure page. Use the checkout option below if your environment requires a permanent executable path.
+
 ## Connect
+
+### Build from source
 
 Use Node 22.13+ and run these commands in a POSIX shell. If you already cloned the repository, start at `npm ci` in its root.
 

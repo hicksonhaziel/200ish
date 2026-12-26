@@ -2,9 +2,30 @@
 
 The account fixture implements one read, [Solami getProgramAccountsV2](https://solami.dev/docs/rpc#getprogramaccountsv2). It listens on an ephemeral IPv4 loopback port. The URL includes a random run path. Keep that URL local, and use a fresh run for every assertion.
 
+## Download a test for your scenario
+
+Open the [playground](https://200ish.vercel.app/playground), set **Fail on** to page 2, 3 or 7 and choose **Local CLI → Download test**. Save it in your project. For page 3, use Node.js 22.13+ and run the following commands from that directory with `ISH_RPC_URL` unset.
+
+```sh
+npm install -D 200ish@0.1.0
+node --test 200ish-page-3.test.mjs
+```
+
+<img src="images/local-setup.png" width="540" alt="Run locally with a test for the selected page, an npm command and expected counts">
+
+The test makes ten successful reads and retries one synthetic rate limit on the same cursor. It checks the saved file, verifies page order and deletes its temporary files. This is the [direct JSON-RPC example](../examples/rpc/export.test.mjs). It works without the SDK.
+
+To try your exporter, replace `writeAccounts` with a call that uses the supplied local URL and writes the CSV at the supplied path. Adapt the parser for your column name. If your exporter does a clean restart, update the expected request order to match that policy. Keep the file assertion. [See the fixture contract](#plug-in-your-code).
+
 ## Run the local lab
 
-Use Node.js 22.13 or later. From a fresh checkout run `npm ci` and `npm start`. Open the loopback address printed in the terminal. If you have already run `npm run build`, start the same lab with `node dist/cli.js lab`.
+For the packaged version, use Node.js 22.13+ and npm.
+
+```sh
+npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish lab
+```
+
+The published 0.1.0 lab uses the original interface. To get the workspace shown below, build the current version from source. From a fresh checkout run `npm ci` and `npm start`. Open the loopback address printed in the terminal. If you have already run `npm run build`, start the same lab with `node dist/cli.js lab`.
 
 ![Local lab showing 13 SDK requests and the two duplicate pages in a capped export](images/lab.png)
 
