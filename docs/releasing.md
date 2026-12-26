@@ -1,18 +1,21 @@
 # Release 200ish
 
-The Pages workflow deploys only the static build in `web-dist` from `main`. It has no npm credentials. Package publication is a separate, manual maintainer action.
+Vercel builds the static playground from `main`. GitHub Pages redirects legacy links. Publish the npm package separately, then push the versioned web commands after the registry serves the new archive.
 
-## Review the candidate
+## Build and review
 
-1. Confirm the package name, publisher account, version and license with the owner. A missing npm listing does not reserve a name. Keep the source and package license metadata consistent.
-2. Use a clean checkout and Node 22.13+. Run `npm ci`, then `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed browser.
-3. Run `npm publish --dry-run --access public`. The prepublish check runs formatting, builds, Node tests, browser flows and a separate consumer install. Inspect the file list. Keep unrelated examples, project data and private files out.
-4. Run `npm pack` and test the resulting file with [one-command setup](mcp.md#one-command-setup) in a fresh Codex profile. Confirm that the SDK example works from another directory and re-running setup preserves the first registration.
+1. Set the new version with `npm version <version> --no-git-tag-version`. The web commands and MCP server use the package version. Update example commands in the README, local guide and MCP guide.
+2. Use Node.js 22.13+ in a clean checkout. Run `npm ci` and `npx playwright install chromium`, or point `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed browser.
+3. Run `npm run kit` and `npm run screenshots`. Review the screenshots, social preview, offline HTML and generated SDK traces.
+4. Run `npm run check` and `npm run test:package`. This covers both SDK and SDK-free consumer projects. Run `npm pack --json` and keep its integrity value. Inspect the file list for the lab HTML, examples, declarations, licenses and any unintended files.
+5. Install the exact archive and the pinned Solami peer in an empty project. Start `200ish lab` and check that the footer shows the intended release. Run a failing scan, a clean restart and both copied example commands from a separate directory. Test `setup codex` in an isolated profile and confirm that a second setup preserves its settings.
 
-## Publish only after owner approval
+## Publish with the owner's authorization
 
-Use an npm account with [publishing authentication](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/). Run `npm login` and `npm whoami` locally. Keep account credentials, verification codes and tokens out of the repo and chat. Check the candidate against the reviewed commit before publishing. Use `npm publish --access public` from that checkout, approve the account challenge and verify the registry version and integrity against the reviewed archive.
+Confirm `npm whoami` matches a maintainer on the public registry. Follow [npm's publishing authentication guide](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/). Keep account credentials and verification codes out of the repo and chat.
+
+For a reviewed archive run `npm publish ./200ish-<version>.tgz --access public --dry-run`, then repeat without `--dry-run`. Publishing a tarball skips the source checkout's lifecycle checks, so complete those tests before packing.
 
 ## Verify discovery
 
-Check the registry owner and tarball integrity before running a command from npm. For 0.1.0, the intended command **after verification** is `npx --yes 200ish@0.1.0 setup codex`. Test it from an empty folder in a fresh profile. Check all six tools and the SDK result of 2,000 missing before the fix and 10,000 unique afterwards. Then update the README, MCP setup panel, user guides and offline kit together. Keep the local archive and checkout instructions available for development.
+Compare the registry's `dist.integrity`, version and latest tag with the reviewed archive. Start the lab using the README command in a fresh directory with an empty npm cache. Test `npx --yes 200ish@<version> setup codex` with a fresh home and Codex profile. Verify six tools and the page 3 SDK example with 2,000 missing IDs before recovery and 10,000 unique IDs afterwards. Check the deployed installation buttons and offline kit.

@@ -7,7 +7,7 @@
 Use Node.js 22.13+, npm and the Codex CLI on Linux or macOS. Verify that `codex mcp list` works. Run this in your terminal.
 
 ```sh
-npx --yes 200ish@0.1.0 setup codex
+npx --yes 200ish@0.2.0 setup codex
 ```
 
 The command creates a dedicated directory under `~/.200ish`. It installs the server dependencies and Solami 0.1.56 with npm lifecycle scripts disabled. This needs registry access once. It starts the server over stdio, verifies six tools and runs the example. Only then does it call `codex mcp add` with absolute paths to Node and the installed CLI. Future chats can start the server independently of the npm cache or checkout. Setup never needs an RPC key.
@@ -18,14 +18,14 @@ The command creates a dedicated directory under `~/.200ish`. It installs the ser
 
 ### From a local archive
 
-From the [source checkout](https://github.com/hicksonhaziel/200ish), run `npm ci` and `npm pack`, then `npx --yes ./200ish-0.1.0.tgz setup codex`. This uses the same managed installation as the registry command. For a direct connection to a development checkout, use the manual steps below.
+From the [source checkout](https://github.com/hicksonhaziel/200ish), run `npm ci` and `npm pack`, then `npx --yes ./200ish-0.2.0.tgz setup codex`. This uses the same managed installation as the registry command. For a direct connection to a development checkout, use the manual steps below.
 
 ## Claude Code and other clients
 
 With Node.js 22.13+, npm and [Claude Code](https://code.claude.com/docs/en/mcp), register a local server at user scope and check its status.
 
 ```sh
-claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp
+claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.2.0 -p solami@0.1.56 200ish mcp
 claude mcp get twohundredish
 ```
 
@@ -38,7 +38,7 @@ Other clients that accept `mcpServers` can use the same server process. Merge th
   "mcpServers": {
     "twohundredish": {
       "command": "npx",
-      "args": ["--yes", "-p", "200ish@0.1.0", "-p", "solami@0.1.56", "200ish", "mcp"]
+      "args": ["--yes", "-p", "200ish@0.2.0", "-p", "solami@0.1.56", "200ish", "mcp"]
     }
   }
 }

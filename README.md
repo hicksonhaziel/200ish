@@ -13,7 +13,7 @@
 Choose a failure page in the [playground](https://200ish.vercel.app/playground), then **Local CLI → Download test**. Save the file in the root of a Node.js 22.13+ project. With the default page 3, run these commands.
 
 ```sh
-npm install -D 200ish@0.1.0
+npm install -D 200ish@0.2.0
 node --test 200ish-page-3.test.mjs
 ```
 
@@ -24,7 +24,7 @@ The test starts a loopback fixture, retries a failed cursor once and checks the 
 Run this in a terminal with Node.js 22.13+, npm and the Codex CLI on Linux or macOS.
 
 ```sh
-npx --yes 200ish@0.1.0 setup codex
+npx --yes 200ish@0.2.0 setup codex
 ```
 
 The [npm package](https://www.npmjs.com/package/200ish) installs a local server under `~/.200ish`, checks six tools and runs the Solami SDK example before registering `twohundredish`. Existing registrations are preserved.
@@ -42,12 +42,12 @@ Expect **2,000 missing accounts** before the fix and **10,000 unique accounts** 
 Run this once to make the local server available across projects.
 
 ```sh
-claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp
+claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.2.0 -p solami@0.1.56 200ish mcp
 ```
 
 Check with `claude mcp get twohundredish`, start a fresh session and try the same page 3 prompt. [Other MCP clients and removal instructions →](docs/mcp.md#claude-code-and-other-clients)
 
-[![The inspector shows HTTP 200 with RPC error -32005. Two pink blocks mark 2,000 repeated rows in the CSV.](docs/images/playground.png)](docs/playground.md)
+[![The inspector shows HTTP 200 with RPC error -32005. Two pink blocks mark 2,000 repeated rows in the CSV.](https://raw.githubusercontent.com/hicksonhaziel/200ish/main/docs/images/playground.png)](docs/playground.md)
 
 ## Follow one account
 
@@ -58,30 +58,21 @@ Open the [live playground](https://200ish.vercel.app/playground) or extract the 
 3. **Compare exports.** The file has a 10,000-row cap. The repeated rows pushed pages nine and ten out of the file.
 4. **Discard partial rows.** The same 13 requests now produce 10,000 distinct IDs.
 
-[![Two copies of a public key link to requests 01 and 04](docs/images/row-match.png)](docs/playground.md#follow-one-duplicate)
+[![Two copies of a public key link to requests 01 and 04](https://raw.githubusercontent.com/hicksonhaziel/200ish/main/docs/images/row-match.png)](docs/playground.md#follow-one-duplicate)
 
 Try **By page** to see gaps, or pause **Replay** and step through the second attempt. The kit also includes two traces recorded with the real SDK. [Walk through a trace comparison →](docs/playground.md#compare-a-fix)
 
 ## Run the local lab
 
-Run the published lab with Node.js 22.13+ and npm.
+Use Node.js 22.13+ and npm. Run this command from any folder.
 
 ```sh
-npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish lab
+npx --yes -p 200ish@0.2.0 -p solami@0.1.56 200ish lab
 ```
 
-The lab UI ships inside the package. For the redesigned workspace in this repository, use the source build.
+Open the address printed in the terminal. Choose **Run example**, **Try a clean restart**, then **Compare runs**. Node runs Solami SDK 0.1.56 against a temporary loopback RPC. **Inspect CSV** opens the exact file produced by the example. Under **My project**, start a fixture and paste **Copy test command** into a second terminal. The command uses the example installed with 200ish. Ctrl+C closes the lab.
 
-```sh
-git clone https://github.com/hicksonhaziel/200ish.git
-cd 200ish
-npm ci
-npm start
-```
-
-Open the address printed in the terminal. Choose **Run example**, **Try a clean restart**, then **Compare runs**. Node runs Solami SDK 0.1.56 against a temporary loopback RPC. **Inspect CSV** opens the exact file produced by the example. Ctrl+C closes the lab.
-
-[![Local lab with test settings, the export verdict and requests arranged by page](docs/images/lab.png)](docs/local.md#run-the-local-lab)
+[![Local lab with test settings, the export verdict and requests arranged by page](https://raw.githubusercontent.com/hicksonhaziel/200ish/main/docs/images/lab.png)](docs/local.md#run-the-local-lab)
 
 | Recovery after a fault on page 7 | Requests | CSV rows | Distinct IDs | Missing |
 | --- | ---: | ---: | ---: | ---: |
@@ -94,7 +85,7 @@ Use **My project** to [compare the two passing strategies](docs/local.md#watch-y
 ## Test your exporter
 
 ```sh
-npm install --save-dev 200ish@0.1.0
+npm install --save-dev 200ish@0.2.0
 ```
 
 Copy the [SDK regression test](examples/export/export.test.mjs) or the [plain HTTP version](examples/rpc/export.test.mjs). Point your test client at the temporary URL, write the actual file and submit the keys read back from it.
@@ -155,6 +146,15 @@ For a project audit, choose [`audit_export`](docs/mcp.md#prompts-and-resources) 
 The playground simulates the scan in memory. The lab and CLI use real loopback HTTP. Reports omit credentials, endpoint URLs and public keys. Keep the temporary URL for a running project test private. [Architecture and trust boundaries →](docs/architecture.md)
 
 ## Development
+
+To run the lab from source, use the following commands.
+
+```sh
+git clone https://github.com/hicksonhaziel/200ish.git
+cd 200ish
+npm ci
+npm start
+```
 
 ```sh
 npm run dev                 # Browser simulation with hot reload

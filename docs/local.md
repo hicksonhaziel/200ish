@@ -7,7 +7,7 @@ The account fixture implements one read, [Solami getProgramAccountsV2](https://s
 Open the [playground](https://200ish.vercel.app/playground), set **Fail on** to page 2, 3 or 7 and choose **Local CLI → Download test**. Save it in your project. For page 3, use Node.js 22.13+ and run the following commands from that directory with `ISH_RPC_URL` unset.
 
 ```sh
-npm install -D 200ish@0.1.0
+npm install -D 200ish@0.2.0
 node --test 200ish-page-3.test.mjs
 ```
 
@@ -22,10 +22,10 @@ To try your exporter, replace `writeAccounts` with a call that uses the supplied
 For the packaged version, use Node.js 22.13+ and npm.
 
 ```sh
-npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish lab
+npx --yes -p 200ish@0.2.0 -p solami@0.1.56 200ish lab
 ```
 
-The published 0.1.0 lab uses the original interface. To get the workspace shown below, build the current version from source. From a fresh checkout run `npm ci` and `npm start`. Open the loopback address printed in the terminal. If you have already run `npm run build`, start the same lab with `node dist/cli.js lab`.
+Open the address printed in the terminal. The footer shows the installed version. The lab uses the same interface as a source build. To run from source, use `npm ci` and `npm start` in a fresh checkout.
 
 ![Local lab showing 13 SDK requests and the two duplicate pages in a capped export](images/lab.png)
 
@@ -36,7 +36,7 @@ The published 0.1.0 lab uses the original interface. To get the workspace shown 
 
 ### Watch your own test
 
-Select **My project** and **Start local fixture**. In a separate terminal on the same computer, use **Copy test command** to run the included test from the checkout. To run your own test, use **Copy ISH_RPC_URL** to prefix your command in a POSIX shell. Your test must read this environment variable, use the dummy token and [submit the output](#plug-in-your-code). You can also [submit an existing CSV](#two-terminals) after the exporter has run against this fixture.
+Select **My project** and **Start local fixture**. Choose **Copy test command**. Paste it into a second POSIX terminal on the same computer, from any directory. The command points to the bundled test in the installed package. It works even when you launched the lab through npx. To run your own test, use **Copy ISH_RPC_URL** to prefix your command in a POSIX shell. Your test must read this environment variable, use the dummy token and [submit the output](#plug-in-your-code). You can also [submit an existing CSV](#two-terminals) after the exporter has run against this fixture.
 
 For a request-count comparison, choose page 7 and use **SDK restart** for the first test. Start a new fixture with the same settings. Select **HTTP cursor retry** and run its command. **Compare runs** shows two passing outputs with different histories. The second client retries page 7 directly, saving six requests.
 
@@ -58,10 +58,10 @@ The second command intentionally fails. It restarts the SDK iterator after the f
 Install the test helper in the project that writes the export. Registering the MCP server and adding a test dependency are separate steps.
 
 ```sh
-npm install --save-dev 200ish@0.1.0
+npm install --save-dev 200ish@0.2.0
 ```
 
-For a local build, run `npm ci` and `npm pack` in the checkout, then use `npm install --save-dev /path/to/200ish/200ish-0.1.0.tgz` in your project.
+For a local build, run `npm ci` and `npm pack` in the checkout, then use `npm install --save-dev /path/to/200ish/200ish-0.2.0.tgz` in your project.
 
 The package exposes ES modules and TypeScript declarations. In a test, create an isolated run with `openCase()` or join a run started by the CLI, lab or MCP using `attachCase(process.env.ISH_RPC_URL)`. This example uses the CSV your application actually saved.
 
