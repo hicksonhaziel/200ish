@@ -12,7 +12,7 @@ async function accessible(page: Page) {
 test('quick tour follows the selected page, opens matching rows and applies the fix', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   await page.getByLabel('Fail on page').selectOption('7')
   await button(page, 'Quick tour').click()
   await expect(page.locator('dialog')).toContainText('Page 07')
@@ -45,6 +45,16 @@ test('agent setup works offline with copyable commands and scenario-specific tas
   expect(await copy('Copy Codex command')).toBe('npx --yes 200ish@0.1.0 setup codex')
   await expect(page.getByText('10,000 unique', { exact: true })).toBeVisible()
   await button(page, 'Claude Code').click()
+  expect(await copy('Copy Claude Code command')).toBe(
+    'claude mcp add --scope user twohundredish -- npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp',
+  )
+  await button(page, 'JSON').click()
+  const config = JSON.parse(await copy('Copy MCP JSON')).mcpServers.twohundredish
+  expect([config.command, ...config.args].join(' ')).toBe(
+    'npx --yes -p 200ish@0.1.0 -p solami@0.1.56 200ish mcp',
+  )
+  await button(page, 'Claude Code').click()
+  await button(page, 'Build from source').click()
   expect(await copy('Copy setup commands')).toContain('npm run mcp:check')
   await button(page, 'Already cloned').click()
   expect(await copy('Copy setup commands')).not.toContain('git clone')
@@ -62,7 +72,7 @@ test('agent setup works offline with copyable commands and scenario-specific tas
 })
 test('mobile onboarding is readable at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
-  await page.goto('/')
+  await page.goto('/playground')
   for (const [trigger, steps] of [
     ['Quick tour', ['Follow the retry', 'See the fix']],
     ['MCP', ['Codex', 'Claude Code', 'JSON', 'Choose a task', 'My exporter']],
@@ -78,7 +88,7 @@ test('mobile onboarding is readable at 320px', async ({ page }) => {
 })
 
 test('the tour shortcut fits beside the title at tablet breakpoints', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   await expect(button(page, 'Quick tour')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   for (const width of [741, 768, 801, 820, 851]) {

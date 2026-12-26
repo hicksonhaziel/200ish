@@ -140,7 +140,7 @@ export function FileMap({
                     {missing ? (
                       <path d="M0 6L6 0" stroke="currentColor" strokeWidth="1.8" />
                     ) : (
-                      <rect width="4.7" height="4.7" rx=".85" fill="currentColor" />
+                      <rect width="4.65" height="4.65" rx="1.65" fill="currentColor" />
                     )}
                   </pattern>
                 </defs>

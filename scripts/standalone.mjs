@@ -21,11 +21,15 @@ let notices = read('third-party.md')
 for (const name of [
   'tailwindcss',
   '@fontsource-variable/inter',
-  '@fontsource-variable/source-serif-4',
+  '@fontsource-variable/geist',
   '@fontsource/ibm-plex-mono',
 ]) {
   notices += '\n\n## ' + name + '\n\n' + readFileSync('node_modules/' + name + '/LICENSE', 'utf8')
 }
+notices +=
+  '\n\n## Lobe Icons 1.107.0 (Codex, Claude Code and MCP)\n\n' +
+  readFileSync('src/web/marks/LICENSE', 'utf8') +
+  '\nGitHub icon from Simple Icons (CC0). All marks belong to their respective owners.\n'
 writeFileSync('web-dist/third-party.md', notices)
 const attribution = ['NOTICE', 'LICENSE']
   .map((file) => {

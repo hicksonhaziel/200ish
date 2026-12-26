@@ -1,5 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { ArrowUpRight, Columns2, FileJson, Upload, ArrowRight } from 'lucide-react'
+import { Columns2, FileJson, Upload, ArrowRight } from 'lucide-react'
+import { LocalSetup, sdk } from './LocalSetup'
 import { Requests } from './Requests'
 import { Comparison } from './Comparison'
 import { assess, compare, type Trace } from '../core/report'
@@ -7,9 +8,17 @@ import { METHOD } from '../core/fixture'
 import { Modal, Snippet, type Panel } from './components'
 import { Counts } from './ExportFile'
 import { AgentSetup, Walkthrough } from './GettingStarted'
-import { format, GUIDE, readTrace, REPO, scenarioLabel, type Settings } from './model'
+import { format, readTrace, scenarioLabel, type Settings } from './model'
 
-function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; before?: Trace }) {
+function TraceImport({
+  onLoad,
+  before,
+  page,
+}: {
+  onLoad: (trace: Trace) => void
+  before?: Trace
+  page: Settings['page']
+}) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -145,10 +154,13 @@ function TraceImport({ onLoad, before }: { onLoad: (trace: Trace) => void; befor
       {!before && !paste && (
         <>
           <h3>Generate an example</h3>
-          <Snippet text="node dist/cli.js demo --case restart-cap --trace broken.trace.json" />
+          <Snippet
+            label="Copy trace command"
+            text={sdk + ' demo --case restart-cap --page ' + page + ' --trace broken.trace.json'}
+          />
           <p className="fine">
-            From the built checkout. Traces contain page history, counts and data row numbers. The
-            exported public keys stay out of the trace.
+            Run with Node.js 22.13+ and npm, then choose <code>broken.trace.json</code>. The trace
+            includes page history, counts and row numbers. Public keys stay out of the trace.
           </p>
         </>
       )}
@@ -187,7 +199,7 @@ export function Recorded({ record, onBack }: { record: Trace; onBack: () => void
           wide={comparison !== 'open'}
         >
           {comparison === 'open' ? (
-            <TraceImport before={record} onLoad={setComparison} />
+            <TraceImport page={record.scenario.page} before={record} onLoad={setComparison} />
           ) : (
             <Comparison first={record} second={comparison} />
           )}
@@ -265,40 +277,16 @@ export function Panels({ panel, onClose, settings, onLoad, showRepeat, apply }: 
   if (!panel) return null
   const titles = {
     import: 'Import trace',
-    local: 'Run the local CLI',
+    local: 'Run locally',
     mcp: 'Connect a coding agent',
     help: 'How 200ish works',
   }
   return (
-    <Modal title={titles[panel]} onClose={onClose} wide={panel === 'mcp' || panel === 'help'}>
+    <Modal title={titles[panel]} onClose={onClose} wide={panel !== 'import'}>
       {panel === 'import' ? (
-        <TraceImport onLoad={onLoad} />
+        <TraceImport page={settings.page} onLoad={onLoad} />
       ) : panel === 'local' ? (
-        <>
-          <p>
-            Run the real Solami SDK against a temporary local server. Use Node.js 22.13 or newer. No
-            keys or wallet required.
-          </p>
-          <h3>01 &nbsp; Open the local lab</h3>
-          <Snippet text={'git clone ' + REPO + '.git\ncd 200ish\nnpm ci\nnpm start'} />
-          <p>
-            Open the printed address. Choose SDK example to compare retries, or My project to watch
-            your own exporter. Keep that terminal open.
-          </p>
-          <h3>02 &nbsp; Or use the CLI for page {settings.page}</h3>
-          <Snippet text={'node dist/cli.js demo --page ' + settings.page} />
-          <h3>03 &nbsp; Point your exporter at a fresh run</h3>
-          <Snippet
-            text={'node dist/cli.js serve --page ' + settings.page + ' --trace run.trace.json'}
-          />
-          <p>
-            Set the printed URL in your test, using the dummy token <code>local-only</code>. Submit
-            IDs from your finished file. Import the saved trace here to review the result.
-          </p>
-          <a href={GUIDE + 'local.md'} target="_blank" rel="noreferrer" className="btn secondary">
-            Local testing guide <ArrowUpRight />
-          </a>
-        </>
+        <LocalSetup page={settings.page} />
       ) : panel === 'mcp' ? (
         <AgentSetup page={settings.page} />
       ) : (

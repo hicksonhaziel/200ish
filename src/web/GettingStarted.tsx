@@ -2,13 +2,25 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, FileJson, RotateCcw, X } from 'lucide-react'
 import { agentTask, exampleTask, reviewTask } from '../core/agent'
 import { createView, format, GUIDE, pad, REPO, shorten, type Page } from './model'
+import { sdk } from './LocalSetup'
+import { BrandIcon } from './Brand'
 import { Snippet } from './components'
 import { moveInGroup } from './navigation'
 
 const clients = ['Codex', 'Claude Code', 'JSON'] as const
+const mcp = sdk + ' mcp'
+const register = 'claude mcp add --scope user twohundredish -- '
+const quick = {
+  'Claude Code': register + mcp,
+  JSON: JSON.stringify(
+    { mcpServers: { twohundredish: { command: 'npx', args: mcp.split(' ').slice(1) } } },
+    null,
+    2,
+  ),
+}
 const setups = {
   Codex: 'npx --yes 200ish@0.1.0 setup codex',
-  'Claude Code': 'claude mcp add --scope user twohundredish -- node "$PWD/dist/cli.js" mcp',
+  'Claude Code': register + 'node "$PWD/dist/cli.js" mcp',
   JSON: JSON.stringify(
     {
       mcpServers: {
@@ -20,10 +32,18 @@ const setups = {
   ),
 }
 
-export function AgentSetup({ page }: { page: Page }) {
-  const [client, setClient] = useState<(typeof clients)[number]>('Codex')
+export function AgentSetup({
+  page,
+  start = 'Codex',
+}: {
+  page: Page
+  start?: (typeof clients)[number]
+}) {
+  const [client, setClient] = useState<(typeof clients)[number]>(start)
   const [tab, setTab] = useState(0)
   const [task, setTask] = useState(0)
+  const [source, setSource] = useState(false)
+  const missing = useMemo(() => createView({ page, policy: 'keep' }).record.output!.missing, [page])
   const [installed, setInstalled] = useState(false)
   const prompts = [exampleTask(page), reviewTask(), agentTask(page)]
   return (
@@ -43,13 +63,14 @@ export function AgentSetup({ page }: { page: Page }) {
       {tab === 0 ? (
         <div className="setup-step">
           <div
-            className="setup-switch"
+            className="setup-switch platform"
             role="group"
             aria-label="MCP client"
             onKeyDown={moveInGroup}
           >
             {clients.map((c) => (
               <button key={c} aria-pressed={client === c} onClick={() => setClient(c)}>
+                <BrandIcon name={c} />
                 {c}
               </button>
             ))}
@@ -70,15 +91,54 @@ export function AgentSetup({ page }: { page: Page }) {
                 <div>
                   <b>6 tools</b>
                   <span>→</span>
-                  <b>2,000 missing</b>
+                  <b>{format(missing)} missing</b>
                   <span>→</span>
                   <b>10,000 unique</b>
                 </div>
               </div>
               <p>Open a fresh Codex chat, then choose a task to try.</p>
             </>
+          ) : !source ? (
+            <>
+              <h3>
+                {client === 'Claude Code'
+                  ? 'Connect Claude Code in one command'
+                  : 'Add a local MCP server'}
+              </h3>
+              <p>
+                {client === 'Claude Code'
+                  ? 'Run in a terminal with Claude Code, Node.js 22.13+ and npm. This adds 200ish to your user settings for all projects.'
+                  : 'Merge this entry into your client’s MCP settings. Make sure your client can run npx with Node.js 22.13+.'}
+              </p>
+              <Snippet
+                key={client}
+                scrollable={client === 'JSON'}
+                label={client === 'Claude Code' ? 'Copy Claude Code command' : 'Copy MCP JSON'}
+                text={quick[client]}
+              />
+              <p className="fine">
+                The first launch downloads 200ish and the Solami SDK from npm. The server runs on
+                your machine.
+              </p>
+              {client === 'Claude Code' ? (
+                <>
+                  <p>Check the connection, then start a new Claude Code session.</p>
+                  <Snippet label="Copy connection check" text="claude mcp get twohundredish" />
+                </>
+              ) : (
+                <p>
+                  Restart your client. Look for six tools under <code>twohundredish</code>.
+                </p>
+              )}
+              <button className="quiet" onClick={() => setSource(true)}>
+                Build from source <ArrowRight />
+              </button>
+            </>
           ) : (
             <>
+              <button className="quiet" onClick={() => setSource(false)}>
+                <ArrowLeft /> Use npm
+              </button>
               <h3>Build the local server</h3>
               <div
                 className="setup-switch"

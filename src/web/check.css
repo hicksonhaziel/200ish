@@ -15,7 +15,7 @@
 .csv-start .drop-area:hover,
 .csv-start .drop-area.dragging {
   background: var(--red-soft);
-  border-color: var(--verm);
+  border-color: var(--issue);
 }
 .csv-start .drop-area svg {
   width: 30px;
@@ -107,7 +107,7 @@
   color: var(--red);
   padding: 12px 18px;
   border-radius: 8px;
-  border: 1px solid #edb7a8;
+  border: 1px solid #f3b3cb;
 }
 .csv-check .counts {
   padding-bottom: 22px;
@@ -153,7 +153,7 @@
 }
 .coverage-track,
 .coverage-key i.gap {
-  background: repeating-linear-gradient(135deg, #f9f7f4, #f9f7f4 3px, #dad6ce 3px, #dad6ce 5px);
+  background: repeating-linear-gradient(135deg, #f6f8ff, #f6f8ff 3px, #dad6ce 3px, #dad6ce 5px);
 }
 .coverage-track {
   width: 100%;
@@ -172,7 +172,7 @@
 }
 .has-repeats .coverage-track > span,
 .coverage-key i.extra {
-  background: var(--verm);
+  background: var(--issue);
 }
 .coverage-key .gap {
   border: 1px solid #e1dfd6;

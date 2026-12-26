@@ -8,20 +8,14 @@ import {
   FileCheck2,
   Terminal,
   PanelsTopLeft,
-  Cable,
+  BookOpen,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react'
-import { REPO } from './model'
+import { GUIDE, REPO } from './model'
+import { Logo, BrandIcon } from './Brand'
 
 export type Panel = 'local' | 'mcp' | 'import' | 'help' | null
-export function Logo() {
-  return (
-    <span className="wordmark">
-      <span>200</span>
-      <i>ish</i>
-    </span>
-  )
-}
-
 export function Header({
   open,
   reset,
@@ -37,10 +31,27 @@ export function Header({
   lab: (() => void) | null
   back: () => void
 }) {
+  const [focusMode, setFocusMode] = useState(false)
+  useEffect(() => {
+    if (!focusMode) return
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setFocusMode(false)
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [focusMode])
   return (
-    <header className="masthead">
+    <header className={'masthead' + (focusMode ? ' focused' : '')}>
       <div className="wrap topbar flex items-center">
-        <button className="brand" aria-label="200ish home" onClick={reset}>
+        <button
+          className="brand"
+          aria-label="200ish home"
+          onClick={() => {
+            if (location.protocol === 'file:' || lab || location.pathname.endsWith('/200ish.html'))
+              reset()
+            else location.assign('/')
+          }}
+        >
           <Logo />
         </button>
         <nav className="flex items-center" aria-label="Workspace">
@@ -69,7 +80,7 @@ export function Header({
             {lab ? 'Local lab' : 'Local CLI'}
           </button>
           <button className="nav-item" onClick={() => open('mcp')}>
-            <Cable />
+            <BrandIcon name="JSON" />
             MCP
           </button>
         </nav>
@@ -78,11 +89,29 @@ export function Header({
             <FileInput />
             Import trace
           </button>
+          <a
+            className="quiet nav-guide"
+            href={GUIDE + 'playground.md'}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <BookOpen />
+            Docs <ArrowUpRight />
+          </a>
           <a href={REPO} className="quiet github" target="_blank" rel="noreferrer">
-            GitHub
+            <BrandIcon name="GitHub" /> GitHub
             <ArrowUpRight />
           </a>
         </div>
+        <button
+          className="quiet focus-mode"
+          onClick={() => setFocusMode(!focusMode)}
+          title={focusMode ? 'Exit focus mode (Esc)' : 'Hide navigation'}
+          aria-pressed={focusMode}
+        >
+          {focusMode ? <Minimize2 /> : <Maximize2 />}
+          {focusMode ? 'Exit focus' : 'Focus view'}
+        </button>
       </div>
     </header>
   )

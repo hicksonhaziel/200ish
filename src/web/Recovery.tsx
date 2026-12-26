@@ -4,7 +4,9 @@ import { PAGE_SIZE } from '../core/fixture'
 import type { Disposition } from '../core/replay'
 import { type View, type Policy, format, pad, createView } from './model'
 import { moveInGroup } from './navigation'
-import { Modal } from './components'
+import { Modal, Snippet } from './components'
+import { install, TestDownload } from './LocalSetup'
+import { simulate } from '../core/simulate'
 
 type Props = { view: View; policy: Policy; toggle: () => void; compare: () => void }
 
@@ -75,6 +77,8 @@ export function ExportComparison({
   const { page } = view.record.scenario
   const clean = policy === 'discard'
   const [alternate] = useState(() => createView({ page, policy: clean ? 'keep' : 'discard' }))
+  const [cursor] = useState(() => simulate(view.record.scenario, 'retry-page').record)
+  const saved = view.record.steps.length - cursor.steps.length
   const [before, after] = clean ? [alternate, view] : [view, alternate]
   const initial = before.frames.findIndex(
     (f, i) =>
@@ -181,6 +185,40 @@ export function ExportComparison({
           <ArrowRight />
         </button>
       </div>
+      <details className="cursor-option">
+        <summary>
+          Retry just page {page} · Save {saved} {saved === 1 ? 'request' : 'requests'}
+        </summary>
+        <div className="setup-step">
+          <p>
+            With direct JSON-RPC, keep the cursor until the page succeeds. In this simulation the
+            client retries it once, without fetching the earlier pages again.
+          </p>
+          <div className="cursor-steps" aria-label="Pages in request order">
+            {cursor.steps.map((step, i) => (
+              <span key={i} className={step.code ? 'limited' : step.visit > 1 ? 'retried' : ''}>
+                {pad(step.page)}
+                {step.code ? (
+                  <b className="sr-only"> rate limited</b>
+                ) : step.visit > 1 ? (
+                  <b className="sr-only"> retried</b>
+                ) : null}
+              </span>
+            ))}
+          </div>
+          <p>
+            <b>
+              {cursor.steps.length} requests · {format(cursor.output!.unique)} unique IDs
+            </b>
+          </p>
+          <p>
+            Try this strategy in a Node.js 22.13+ project. Install the helper and save the test in
+            your project root.
+          </p>
+          <Snippet label="Copy npm install" text={install} />
+          <TestDownload page={page} />
+        </div>
+      </details>
     </Modal>
   )
 }

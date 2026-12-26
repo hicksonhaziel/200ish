@@ -15,7 +15,7 @@
   margin-top: 16px;
   padding-top: 15px;
   font-size: 13px;
-  color: #545751;
+  color: #485975;
 }
 .recovery p {
   align-items: flex-start;
@@ -29,7 +29,7 @@
 }
 .recovery p svg {
   margin-top: 3px;
-  color: var(--verm);
+  color: var(--issue);
 }
 .recovery.clean p svg {
   color: var(--green);
@@ -111,7 +111,7 @@
   border-radius: 7px;
 }
 .receipt .written {
-  background: #343934;
+  background: #2459e3;
   color: white;
 }
 .receipt .repeated {
@@ -119,15 +119,15 @@
   color: white;
 }
 .receipt .discarded {
-  background: #f2f2ed;
+  background: #edf2fa;
   color: #555750;
   border: 1px dashed #b3b5ac;
   text-decoration: line-through;
 }
 .receipt .trimmed {
-  background: repeating-linear-gradient(135deg, #fff6f2 0px 4px, #ffdcd0 4px 6px);
-  color: #902512;
-  border: 1px solid #f8b097;
+  background: repeating-linear-gradient(135deg, #fff6fa 0px 4px, #fbd2df 4px 6px);
+  color: #9c1641;
+  border: 1px solid #f8afc0;
 }
 .receipt-key {
   display: flex;
@@ -163,7 +163,7 @@
   gap: 3px 12px;
 }
 .receipt-outcome > div span {
-  color: #545751;
+  color: #485975;
 }
 .receipt-actions {
   flex-wrap: wrap;
@@ -328,11 +328,11 @@
   font-style: normal;
 }
 .block-page.gap-page {
-  color: #e49f8c;
+  color: #ec91bc;
 }
 .block-page.gap-page svg {
-  background: #fff6f3;
-  box-shadow: inset 0 0 0 1px #ebad9b;
+  background: #fff5f9;
+  box-shadow: inset 0 0 0 1px #ecaccb;
 }
 .block-page.gap-page span,
 .block-page.gap-page.selected span {
@@ -347,11 +347,11 @@
   outline-color: var(--red);
 }
 .request.linked:not(.selected) {
-  border-color: #676e60;
-  box-shadow: 0 0 0 1px #676e60;
+  border-color: #516581;
+  box-shadow: 0 0 0 1px #516581;
 }
 .rows tr.source-peek:not(.linked) td:first-child {
-  box-shadow: inset 3px 0 #93988d;
+  box-shadow: inset 3px 0 #73829a;
 }
 .rows tr.source-peek:not(.linked) {
   background: #f8f9f5;

@@ -167,12 +167,12 @@
   color: var(--red);
 }
 .preview-pages .at-risk i {
-  color: var(--verm);
+  color: var(--issue);
 }
 .preview-pages .at-risk i {
   border-radius: 6px;
   background: var(--red-soft);
-  border: 1px solid #ffc0ae;
+  border: 1px solid #ffbfd3;
 }
 .preview-pages .at-risk .lucide {
   width: 55%;
@@ -289,8 +289,8 @@
   border-radius: 6px;
 }
 .visit-grid button {
-  background: #f4f5f0;
-  border: 1px solid #e4e5df;
+  background: #f0f5ff;
+  border: 1px solid #e2e9f4;
   color: var(--ink);
 }
 .visit-grid button .lucide {
@@ -301,7 +301,7 @@
 }
 .visit-grid button.limit {
   background: var(--red-soft);
-  border-color: #f7c7b4;
+  border-color: #f6bed0;
   color: var(--red);
 }
 .visit-grid button.limit .lucide {

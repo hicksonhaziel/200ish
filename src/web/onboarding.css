@@ -19,7 +19,7 @@
   height: 29px;
   padding: 0 10px;
   border-radius: 20px;
-  border: 1px solid #dadbd2;
+  border: 1px solid #d8e2f1;
   background: white;
   font-size: 12px;
   font-weight: 540;
@@ -32,7 +32,7 @@
 }
 .tour-trigger:hover {
   background: var(--red-soft);
-  border-color: #f8b5a3;
+  border-color: #f8acc4;
 }
 .handoff {
   justify-content: space-between;
@@ -75,7 +75,7 @@
 }
 .tour-progress button[aria-pressed='true'] {
   color: var(--ink);
-  border-color: var(--verm);
+  border-color: var(--issue);
 }
 .tour-progress button:hover {
   color: var(--red);
@@ -85,7 +85,7 @@
   place-items: center;
   min-height: 172px;
   padding: 17px;
-  background: radial-gradient(#dcded5 0.85px, transparent 1px) 0 0/12px 12px #f7f8f4;
+  background: radial-gradient(#dcded5 0.85px, transparent 1px) 0 0/12px 12px #f1f6ff;
   border: 1px solid var(--line-light);
   border-radius: 10px;
 }

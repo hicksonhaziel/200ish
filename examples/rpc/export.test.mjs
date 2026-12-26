@@ -48,8 +48,9 @@ async function writeAccounts(rpcUrl, file) {
 }
 
 test('retrying the same cursor writes each account to disk once', async (t) => {
+  const faultPage = 7
   const url = process.env.ISH_RPC_URL
-  const run = url ? attachCase(url) : await openCase({ page: 7, fault: 'once' })
+  const run = url ? attachCase(url) : await openCase({ page: faultPage, fault: 'once' })
   if ('close' in run) t.after(run.close)
   const dir = await mkdtemp(join(tmpdir(), '200ish-export-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
@@ -61,6 +62,8 @@ test('retrying the same cursor writes each account to disk once', async (t) => {
   if (!url)
     assert.deepEqual(
       record.steps.map((s) => s.page),
-      [1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10],
+      Array.from({ length: 10 }, (_, i) => i + 1).flatMap((page) =>
+        page === faultPage ? [page, page] : [page],
+      ),
     )
 })

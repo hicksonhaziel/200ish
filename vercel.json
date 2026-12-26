@@ -3,5 +3,6 @@
   "framework": "vite",
   "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
   "buildCommand": "npm run build:web",
+  "rewrites": [{ "source": "/playground", "destination": "/index.html" }],
   "outputDirectory": "web-dist"
 }

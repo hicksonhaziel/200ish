@@ -23,7 +23,7 @@ test('follow two source requests to the same account and fix the CSV with only t
   page.on('request', (req) => {
     if (!req.url().startsWith('http://127.0.0.1:4187/')) external.push(req.url())
   })
-  await page.goto('/')
+  await page.goto('/playground')
   await expect(page.locator('.metric b')).toHaveText(['10,000', '8,000', '2,000', '2,000'])
   await expect(page.getByText('HTTP 200 OK')).toBeVisible()
   await expect(page.getByText('RPC -32005')).toBeVisible()
@@ -68,7 +68,7 @@ test('the downloaded CSV and browser trace agree with the SDK output', async ({ 
     '--csv',
     before,
   ])
-  await page.goto('/')
+  await page.goto('/playground')
   for (const [trigger, path] of [
     ['Download CSV', 'accounts.csv'],
     ['Save trace', 'simulation.json'],
@@ -110,7 +110,7 @@ test('replay, search, page selection, sharing and agent tasks stay in sync', asy
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/')
+  await page.goto('/playground')
   await page.getByLabel('Fail on page').selectOption('7')
   await expect(page.locator('.metric b')).toHaveText(['10,000', '6,000', '4,000', '4,000'])
   await button(page, 'Replay').click()
@@ -142,7 +142,7 @@ test('replay, search, page selection, sharing and agent tasks stay in sync', asy
 test('keyboard and accessibility checks cover opening, debugging, fixing and importing', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   await expect(button(page, 'Find first repeat')).toBeVisible()
   await accessible(page)
   await button(page, 'Find first repeat').click()
@@ -162,7 +162,7 @@ test('keyboard and accessibility checks cover opening, debugging, fixing and imp
 test('phone and tablet layouts fit the viewport and support the full recovery path', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   for (const width of [320, 375, 390, 540, 560, 768, 860, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     for (const p of ['3', '7']) {
@@ -236,7 +236,7 @@ test('the downloadable comparison rejects mismatched runs and copies only record
       buffer: bytes,
     })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/')
+  await page.goto('/playground')
   await button(page, 'Import trace').click()
   await trace(before)
   await button(page, 'Compare traces').click()
@@ -271,7 +271,7 @@ test('the downloadable comparison rejects mismatched runs and copies only record
 })
 
 test('pause, scrub and compare received rows with the capped export', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   await button(page, 'Step through requests').click()
   await expect(page.locator('.badge')).toHaveText('Paused')
   await expect(page.locator('.metric b')).toHaveText(['1,000', '1,000', '0', '—'])
@@ -358,7 +358,7 @@ test('check a local CSV, find specific rows and export only aggregate counts', a
 })
 
 test('compare the exact pages kept, cleared and trimmed on a restart', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   await button(page, 'Compare exports').click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('.receipt-outcome')).toContainText('Request 12 · Page 09')
@@ -391,7 +391,7 @@ test('compare the exact pages kept, cleared and trimmed on a restart', async ({ 
 test('link page coverage and row sources while keeping the selected request pinned', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/playground')
   const rail = page.locator('.request-rail')
   const grid = page.locator('.block-grid')
   await expect(rail.locator('button[tabindex="0"]')).toHaveCount(1)
